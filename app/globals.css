@@ -365,10 +365,44 @@ textarea, input[type="text"] { font-family: var(--font-body); }
   background: #b8832f;
 }
 
-/* ── Input in dark mode ── */
+/* ── Input in dark mode — fix contrast ── */
 .dark input[type="text"] {
-  background: var(--cream);
-  color: var(--navy);
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+/* ── Share page dark mode fixes ── */
+.dark .share-code-display {
+  color: var(--gold) !important;
+}
+.dark .share-link-box {
+  background: rgba(255,255,255,0.06) !important;
+  color: rgba(255,255,255,0.7) !important;
+}
+.dark .share-day-done {
+  background: var(--surface) !important;
+  color: var(--gold) !important;
+  border: 1.5px solid var(--gold) !important;
+}
+.dark .share-day-pending {
+  border-color: var(--border) !important;
+  color: var(--text-faint) !important;
+}
+.dark .share-reflection-text {
+  color: var(--text-muted) !important;
+}
+
+/* Share page — light mode defaults for badge overrides */
+.share-day-done {
+  background: var(--navy);
+  color: var(--gold);
+  border: none;
+}
+.share-day-pending {
+  background: transparent;
+  color: var(--text-faint);
+  border: 1.5px solid var(--border);
 }
 
 .monogram {

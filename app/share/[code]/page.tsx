@@ -76,7 +76,7 @@ export default function SharePage() {
           </span>
         </div>
         <div className="badge mx-auto mb-4" style={{background:'var(--gold-light)',color:'var(--gold)',width:52,height:52,fontSize:20}}>↗</div>
-        <p className="display text-xl font-bold mb-2" style={{color:'var(--navy)'}}>Code Not Found</p>
+        <p className="display text-xl font-bold mb-2">Code Not Found</p>
         <p style={{color:'var(--text-muted)',fontSize:13,marginBottom:24}}>
           This share code doesn&apos;t exist or may have expired.
         </p>
@@ -100,7 +100,7 @@ export default function SharePage() {
       </div>
       <div className="text-center">
         <div className="badge mx-auto mb-5" style={{background:'var(--gold-light)',color:'var(--gold)',width:56,height:56,fontSize:22}}>↗</div>
-        <p className="display text-2xl font-bold mb-2" style={{color:'var(--navy)'}}>View Shared Progress</p>
+        <p className="display text-2xl font-bold mb-2">View Shared Progress</p>
         <p style={{color:'var(--text-muted)',fontSize:13,marginBottom:28}}>
           Enter the 6-character share code to view someone&apos;s journey.
         </p>
@@ -120,8 +120,6 @@ export default function SharePage() {
               letterSpacing:'0.2em',
               fontWeight:700,
               outline:'none',
-              color:'var(--navy)',
-              background:'var(--surface)',
             }}
             onFocus={e => e.target.style.borderColor = 'var(--gold)'}
             onBlur={e => e.target.style.borderColor = 'var(--border)'}
@@ -165,15 +163,13 @@ export default function SharePage() {
             />
           </div>
           <p className="label mb-2" style={{color:'var(--gold)'}}>Shared Progress</p>
-          <p className="display text-3xl font-bold mb-4" style={{color:'var(--navy)', fontFamily:'var(--font-display)'}}>
-            {ownerName}&apos;s Journey
-          </p>
+          <p className="display text-3xl font-bold mb-4">{ownerName}&apos;s Journey</p>
           <div className="flex items-center justify-center gap-3 mb-3">
             <span className="display text-4xl font-bold" style={{color:'var(--gold)', fontFamily:'var(--font-display)'}}>
               {pct}%
             </span>
             <div className="text-left">
-              <p style={{color:'var(--navy)',fontWeight:600,fontSize:14}}>
+              <p style={{fontWeight:600,fontSize:14}}>
                 {completedDays.length} of {totalLessons} days
               </p>
               <p className="label" style={{color:'var(--text-faint)'}}>completed</p>
@@ -196,12 +192,9 @@ export default function SharePage() {
               return (
                 <div
                   key={day}
-                  className="badge"
+                  className={`badge ${isDone ? 'share-day-done' : 'share-day-pending'}`}
                   style={{
                     width:34,height:34,fontSize:11,
-                    background: isDone ? 'var(--navy)' : 'transparent',
-                    color: isDone ? 'var(--gold)' : 'var(--text-faint)',
-                    border: isDone ? 'none' : '1.5px solid var(--border)',
                     fontWeight:700,
                   }}
                 >
@@ -222,7 +215,7 @@ export default function SharePage() {
                 .map(([day, text]) => (
                   <div key={day} style={{borderLeft:`3px solid ${completedDays.includes(parseInt(day)) ? 'var(--gold)' : 'var(--border)'}`, paddingLeft:16}}>
                     <p className="label mb-1.5" style={{color:'var(--gold)'}}>Day {day}</p>
-                    <p style={{color:'var(--text-muted)',fontSize:14,lineHeight:1.7,fontStyle:'italic'}}>
+                    <p className="share-reflection-text" style={{fontSize:14,lineHeight:1.7,fontStyle:'italic'}}>
                       &ldquo;{text}&rdquo;
                     </p>
                   </div>
@@ -233,9 +226,7 @@ export default function SharePage() {
 
         {/* ── CTA ── */}
         <div className="card" style={{padding:'32px',textAlign:'center'}}>
-          <p className="display text-lg font-semibold mb-2" style={{color:'var(--navy)',fontFamily:'var(--font-display)'}}>
-            Begin Your Own Journey
-          </p>
+          <p className="display text-lg font-semibold mb-2">Begin Your Own Journey</p>
           <p style={{color:'var(--text-muted)',fontSize:13,marginBottom:24,lineHeight:1.6}}>
             30 days of practical communication skills — free to start.
           </p>
