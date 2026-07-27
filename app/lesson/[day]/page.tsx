@@ -36,6 +36,8 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
   const [practiceDone, setPracticeDone] = useState(false)
   const [reflection, setReflection] = useState('')
   const [saved, setSaved] = useState(false)
+  const [showAllLessons, setShowAllLessons] = useState(false)
+  const [progress, setProgress] = useState<Record<number, DayProgress>>({})
 
   useEffect(() => {
     params.then(p => {
@@ -50,6 +52,7 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
 
     const dayNum = parseInt(resolvedParams.day)
     const stored = loadProgress()
+    setProgress(stored)
     const lp = stored[dayNum]
     if (lp) {
       setCompleted(!!lp.completed)
@@ -57,10 +60,13 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
       setReflection(lp.reflection || '')
     }
 
-    fetch(`/api/lessons/${resolvedParams.day}`)
+    fetch('/api/lessons')
       .then(r => r.json())
       .then(d => {
-        if (d.success) setLesson(d.data.lesson)
+        if (d.success && d.data && d.data.lessons) {
+          const found = d.data.lessons.find((l: LessonData) => l.day === dayNum)
+          if (found) setLesson(found)
+        }
         setLoading(false)
       })
   }, [resolvedParams])
@@ -127,33 +133,108 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
       </div>
 
       {/* ── Sticky Nav ── */}
-      <header className="nav-header">
-        <div className="max-w-lg mx-auto px-6 py-3.5 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2" style={{textDecoration:'none', color:'var(--text-muted)', fontSize:13, fontWeight:500}}>
-            <span style={{fontSize:16}}>←</span> Home
-          </Link>
+      {/* ── Sticky Nav ── */}
+      <header className="nav-header" style={{zIndex:30}}>
+        <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-3">
 
-          {/* Section skip nav */}
-          <div className="flex items-center gap-1">
-            <a href="#concept" className="section-tab" style={{color:weekColor}}>I</a>
-            <span style={{color:'var(--border)',fontSize:10}}>·</span>
-            <a href="#practice" className="section-tab" style={{color:'var(--gold)'}}>II</a>
-            <span style={{color:'var(--border)',fontSize:10}}>·</span>
-            <a href="#reflection" className="section-tab" style={{color:'var(--text-faint)'}}>III</a>
+          {/* Left: back + day badge */}
+          <div className="flex items-center gap-2">
+            <Link href="/" className="flex items-center gap-1" style={{textDecoration:'none', color:'var(--text-muted)', fontSize:12, fontWeight:500}}>
+              <span style={{fontSize:14}}>←</span>
+            </Link>
+            <div className="flex items-center gap-1.5">
+              <span
+                className="badge"
+                style={{
+                  background:`${weekColor}18`,
+                  color:weekColor,
+                  width:26,height:26,fontSize:10,
+                  fontWeight:700,
+                  border:`1.5px solid ${weekColor}30`,
+                }}
+              >
+                {day}
+              </span>
+            </div>
           </div>
 
+          {/* Center: section skip nav */}
+          <div className="flex items-center gap-1 flex-1 justify-center">
+            <a href="#concept" className="section-tab" style={{color:weekColor}} title="The Concept">I</a>
+            <span style={{color:'var(--border)',fontSize:10}}>·</span>
+            <a href="#practice" className="section-tab" style={{color:'var(--gold)'}} title="Today's Practice">II</a>
+            <span style={{color:'var(--border)',fontSize:10}}>·</span>
+            <a href="#reflection" className="section-tab" style={{color:'var(--text-faint)'}} title="Reflection">III</a>
+          </div>
+
+          {/* Right: all lessons + toggle */}
           <div className="flex items-center gap-2">
+            <button
+              className="all-lessons-btn"
+              onClick={() => setShowAllLessons(v => !v)}
+              style={{
+                display:'flex', alignItems:'center', gap:5,
+                padding:'5px 10px',
+                border:'1.5px solid var(--border)',
+                borderRadius:'var(--radius-sm)',
+                background:'transparent',
+                color:'var(--text-muted)',
+                fontSize:11, fontWeight:600,
+                cursor:'pointer',
+                fontFamily:'var(--font-body)',
+                whiteSpace:'nowrap',
+              }}
+            >
+              All Days
+              <span style={{fontSize:10, transform:'rotate(' + (showAllLessons ? 180 : 0) + 'deg)', transition:'transform 0.2s'}}>▼</span>
+            </button>
+
             <div className="toggle-wrap" onClick={toggle} role="switch" aria-checked={theme === 'dark'} tabIndex={0}
               onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') toggle() }}>
               <div className={`toggle-track ${theme === 'dark' ? 'active' : ''}`}>
                 <div className="toggle-thumb" />
               </div>
-              <span className={`toggle-label ${theme === 'dark' ? 'active' : ''}`}>
-                {theme === 'dark' ? 'Dark' : 'Light'}
-              </span>
             </div>
           </div>
         </div>
+
+        {/* All Lessons dropdown */}
+        {showAllLessons && (
+          <div className="all-lessons-panel">
+            {[1,2,3,4].map(w => (
+              <div key={w} className="mb-3">
+                <p className="label mb-2" style={{color:WEEK_COLORS[w-1], padding:'0 16px'}}>
+                  Week {w} — {WEEK_NAMES[w-1]}
+                </p>
+                <div className="flex flex-wrap gap-1.5 px-4 pb-1">
+                  {Array.from({length:7}, (_, i) => w * 7 - 7 + i + 1)
+                    .filter(d => d <= 30)
+                    .map(d => {
+                      const isDone = progress[d]?.completed
+                      const isCurrent = d === day
+                      return (
+                        <a
+                          key={d}
+                          href={`/lesson/${d}`}
+                          className={`all-lesson-dot ${isDone ? 'done' : ''} ${isCurrent ? 'current' : ''}`}
+                          style={{
+                            width:32, height:32,
+                            borderRadius:'50%',
+                            display:'flex', alignItems:'center', justifyContent:'center',
+                            fontSize:11, fontWeight:700,
+                            textDecoration:'none',
+                          }}
+                          onClick={() => setShowAllLessons(false)}
+                        >
+                          {isDone ? '✓' : d}
+                        </a>
+                      )
+                    })}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </header>
 
       <main className="max-w-lg mx-auto px-6 py-8 space-y-5">

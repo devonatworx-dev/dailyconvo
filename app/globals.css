@@ -55,11 +55,21 @@
 
 * { -webkit-font-smoothing: antialiased; }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--cream);
   color: var(--text);
   font-family: var(--font-body);
   min-height: 100dvh;
+  scroll-padding-top: 72px; /* account for sticky header */
+}
+
+/* Sections need scroll-margin-top so sticky header doesn't cover content */
+#concept, #practice, #reflection {
+  scroll-margin-top: 72px;
 }
 
 ::selection { background: var(--gold-light); color: var(--navy); }
@@ -336,6 +346,38 @@ textarea, input[type="text"] { font-family: var(--font-body); }
 .section-tab:focus {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
+}
+
+/* ── All Lessons dropdown ── */
+.all-lessons-panel {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 16px 0 12px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.all-lesson-dot {
+  background: var(--cream);
+  border: 1.5px solid var(--border);
+  color: var(--text-faint);
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+.all-lesson-dot:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  transform: scale(1.1);
+}
+.all-lesson-dot.done {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--gold);
+}
+.all-lesson-dot.current {
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(196,147,63,0.3);
 }
 
 /* ── Pro Tip — featured, high-contrast ── */
