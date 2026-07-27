@@ -316,12 +316,12 @@ textarea, input[type="text"] { font-family: var(--font-body); }
 
 /* ── Pro Tip card — dark mode override ── */
 .dark .pro-tip-card {
-  background: #0d1520;
+  background: #0d1520 !important;
   border: 1px solid #1e3050;
 }
-.dark .pro-tip-card .tip-star { color: var(--gold); }
-.dark .pro-tip-card .tip-label { color: rgba(196,147,63,0.6); }
-.dark .pro-tip-card .tip-text { color: rgba(249,248,245,0.9); }
+.dark .pro-tip-card .tip-star { color: var(--gold) !important; }
+.dark .pro-tip-card .tip-label { color: rgba(196,147,63,0.6) !important; }
+.dark .pro-tip-card .tip-text { color: rgba(249,248,245,0.9) !important; }
 
 /* ── Mark Complete / Practice buttons — dark mode ── */
 .dark .btn-todo {

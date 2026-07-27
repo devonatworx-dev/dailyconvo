@@ -277,10 +277,10 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
             }}
           >
             <div className="flex items-start gap-3">
-              <span className="tip-star" style={{fontSize:18, flexShrink:0, marginTop:1, color:'var(--gold)'}}>✦</span>
+              <span style={{fontSize:18, flexShrink:0, marginTop:1, color:'var(--gold)'}}>✦</span>
               <div>
-                <p className="tip-label label mb-1" style={{color:'rgba(255,255,255,0.4)'}}>Pro Tip</p>
-                <p className="tip-text" style={{color:'rgba(255,255,255,0.85)', fontSize:13, lineHeight:1.7, fontStyle:'italic'}}>
+                <p className="label mb-1" style={{color:'rgba(196,147,63,0.6)'}}>Pro Tip</p>
+                <p style={{color:'var(--gold)', fontSize:13, lineHeight:1.7, fontStyle:'italic'}}>
                   {lesson.tip}
                 </p>
               </div>
