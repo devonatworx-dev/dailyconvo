@@ -3,7 +3,7 @@ import "./globals.css"
 import ThemeProvider from "./ThemeProvider"
 
 export const metadata: Metadata = {
-  title: "SpeakMind — Executive Communication Skills",
+  title: "DailyConvo — Executive Communication Skills",
   description: "A 30-day daily lesson plan for clearer, more confident communication.",
 }
 
@@ -28,7 +28,7 @@ export default function RootLayout({
         {/* Inline script to prevent flash of wrong theme */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var t=localStorage.getItem('speakmind-theme');var p=window.matchMedia('(prefers-color-scheme: dark)').matches;var m=t||(p?'dark':'light');if(m==='dark')document.documentElement.classList.add('dark')})()`,
+            __html: `(function(){var t=localStorage.getItem('daily-convo-theme');var p=window.matchMedia('(prefers-color-scheme: dark)').matches;var m=t||(p?'dark':'light');if(m==='dark')document.documentElement.classList.add('dark')})()`,
           }}
         />
       </head>

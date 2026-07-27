@@ -74,13 +74,14 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
 
   if (loading || !resolvedParams) return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-5" style={{background:'var(--cream)'}}>
-      <div className="monogram" style={{width:56,height:56,fontSize:24}}>S</div>
+      <img src={theme === 'dark' ? '/logo-dark.png' : '/logo-new.png'} alt="DailyConvo" style={{width:120, height:'auto', objectFit:'contain'}} />
       <p style={{color:'var(--text-faint)',fontSize:12}} className="label">Loading lesson…</p>
     </div>
   )
 
   if (!data?.lesson) return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4" style={{background:'var(--cream)'}}>
+      <img src={theme === 'dark' ? '/logo-dark.png' : '/logo-new.png'} alt="DailyConvo" style={{width:120, height:'auto', objectFit:'contain'}} />
       <p className="display text-2xl" style={{color:'var(--navy)'}}>Lesson not found</p>
       <Link href="/" style={{color:'var(--gold)',fontSize:14,textDecoration:'none'}}>← Return home</Link>
     </div>
@@ -93,6 +94,15 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
 
   return (
     <div className="min-h-screen" style={{background:'var(--cream)'}}>
+
+      {/* Hero logo — centered above the sticky nav */}
+      <div className="flex justify-center pt-6 pb-2">
+        <img
+          src={theme === 'dark' ? '/logo-dark.png' : '/logo-new.png'}
+          alt="DailyConvo"
+          style={{width:220, maxWidth:'70vw', height:'auto', objectFit:'contain'}}
+        />
+      </div>
 
       {/* ── Sticky Nav ── */}
       <header className="nav-header">

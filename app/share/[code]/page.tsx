@@ -48,7 +48,7 @@ export default function SharePage() {
 
   if (loading) return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-5" style={{background:'var(--cream)'}}>
-      <div className="monogram" style={{width:56,height:56,fontSize:24}}>S</div>
+      <img src={theme === 'dark' ? '/logo-dark.png' : '/logo-new.png'} alt="DailyConvo" style={{width:160, height:'auto', objectFit:'contain'}} />
       <p style={{color:'var(--text-faint)',fontSize:12}} className="label">Loading…</p>
     </div>
   )
@@ -78,7 +78,7 @@ export default function SharePage() {
           This share code doesn&apos;t exist or may have been removed.
         </p>
         <Link href="/" style={{color:'var(--gold)',fontSize:13,textDecoration:'none',fontWeight:600}}>
-          ← Return to SpeakMind
+          ← Return to DailyConvo
         </Link>
       </div>
     </div>
@@ -137,7 +137,7 @@ export default function SharePage() {
         </form>
       </div>
       <Link href="/" className="label" style={{color:'var(--text-faint)',textDecoration:'none'}}>
-        ← Back to SpeakMind
+        ← Back to DailyConvo
       </Link>
     </div>
   )
@@ -150,30 +150,27 @@ export default function SharePage() {
 
       {/* ── Header ── */}
       <header style={{background:'var(--surface)',borderBottom:'1px solid var(--border)'}}>
-        {/* Top bar with theme toggle */}
-        <div className="max-w-lg mx-auto px-6 pt-5 pb-2 flex justify-end">
-          <div className="toggle-wrap" onClick={toggle} role="switch" aria-checked={theme === 'dark'} tabIndex={0}
-            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') toggle() }}>
-            <div className={`toggle-track ${theme === 'dark' ? 'active' : ''}`}>
-              <div className="toggle-thumb" />
+        <div className="max-w-lg mx-auto px-6 pt-5 pb-6">
+          {/* Toggle — top right */}
+          <div className="flex justify-end mb-4">
+            <div className="toggle-wrap" onClick={toggle} role="switch" aria-checked={theme === 'dark'} tabIndex={0}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') toggle() }}>
+              <div className={`toggle-track ${theme === 'dark' ? 'active' : ''}`}>
+                <div className="toggle-thumb" />
+              </div>
+              <span className={`toggle-label ${theme === 'dark' ? 'active' : ''}`}>
+                {theme === 'dark' ? 'Dark' : 'Light'}
+              </span>
             </div>
-            <span className={`toggle-label ${theme === 'dark' ? 'active' : ''}`}>
-              {theme === 'dark' ? 'Dark' : 'Light'}
-            </span>
           </div>
-        </div>
-        <div className="max-w-lg mx-auto px-6 pb-8 text-center">
-          <div
-            className="badge mx-auto mb-4"
-            style={{
-              background:'var(--navy)',
-              color:'var(--gold)',
-              width:56,height:56,
-              fontSize:22,
-              fontFamily:'var(--font-display)',
-            }}
-          >
-            S
+
+          {/* Hero logo */}
+          <div className="flex justify-center mb-4">
+            <img
+              src={theme === 'dark' ? '/logo-dark.png' : '/logo-new.png'}
+              alt="DailyConvo"
+              style={{width:260, maxWidth:'75vw', height:'auto', objectFit:'contain'}}
+            />
           </div>
           <p className="label mb-2" style={{color:'var(--gold)'}}>Shared Progress</p>
           <p
@@ -260,7 +257,7 @@ export default function SharePage() {
             30 days of practical communication skills — free to start.
           </p>
           <Link href="/" style={{textDecoration:'none'}}>
-            <button className="btn-gold">Start SpeakMind →</button>
+            <button className="btn-gold">Start DailyConvo →</button>
           </Link>
         </div>
 

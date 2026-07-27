@@ -250,7 +250,7 @@ const lessons = [
 const prisma = new PrismaClient()
 
 async function seed() {
-  console.log('🌱 Seeding SpeakMind curriculum...')
+  console.log('🌱 Seeding DailyConvo curriculum...')
   for (const lesson of lessons) {
     await prisma.lesson.upsert({
       where: { day: lesson.day },

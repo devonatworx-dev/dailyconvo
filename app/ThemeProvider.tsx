@@ -27,7 +27,7 @@ export default function ThemeProvider({
 
   // Hydrate from localStorage after mount
   useEffect(() => {
-    const stored = localStorage.getItem('speakmind-theme') as Theme | null
+    const stored = localStorage.getItem('daily-convo-theme') as Theme | null
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
     const initial = stored ?? (prefersDark ? 'dark' : 'light')
     setTheme(initial)
@@ -37,7 +37,7 @@ export default function ThemeProvider({
   const toggle = useCallback(() => {
     setTheme(prev => {
       const next: Theme = prev === 'light' ? 'dark' : 'light'
-      localStorage.setItem('speakmind-theme', next)
+      localStorage.setItem('daily-convo-theme', next)
       document.documentElement.classList.toggle('dark', next === 'dark')
       return next
     })

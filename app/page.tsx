@@ -58,7 +58,7 @@ export default function HomePage() {
 
   if (loading) return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-5" style={{background:'var(--cream)'}}>
-      <div className="monogram" style={{width:56,height:56,fontSize:24}}>S</div>
+      <img src="/logo-new.png" alt="DailyConvo" style={{width:56,height:56,objectFit:'contain'}} />
       <p style={{color:'var(--text-faint)',fontSize:13}} className="label">Loading…</p>
     </div>
   )
@@ -86,21 +86,28 @@ export default function HomePage() {
 
       {/* ── Header ── */}
       <header style={{background:'var(--surface)', borderBottom:'1px solid var(--border)'}}>
-        <div className="max-w-xl mx-auto px-6 py-6">
+
+        {/* Hero logo — centered above the main header */}
+        <div className="flex justify-center pt-8 pb-4">
+          <img
+            src={theme === 'dark' ? '/logo-dark.png' : '/logo-new.png'}
+            alt="DailyConvo"
+            style={{width:280, maxWidth:'80vw', height:'auto', objectFit:'contain'}}
+          />
+        </div>
+
+        <div className="max-w-xl mx-auto px-6 pb-6">
 
           {/* Top bar */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="monogram">S</div>
-              <div>
-                <p
-                  className="display text-xl font-bold"
-                  style={{color:'var(--navy)',fontFamily:'var(--font-display)',lineHeight:1.2}}
-                >
-                  SpeakMind
-                </p>
-                <p className="label mt-0.5">30-Day Programme</p>
-              </div>
+          <div className="flex items-center justify-between">
+            <div>
+              <p
+                className="display text-xl font-bold"
+                style={{color:'var(--navy)',fontFamily:'var(--font-display)',lineHeight:1.2}}
+              >
+                DailyConvo
+              </p>
+              <p className="label mt-0.5">30-Day Programme</p>
             </div>
             <div className="flex items-center gap-4">
               {/* Theme toggle */}
@@ -416,7 +423,7 @@ export default function HomePage() {
         >
           Clarity of thought. Confidence of voice.
         </p>
-        <p className="label mt-2">SpeakMind © 2026</p>
+        <p className="label mt-2">DailyConvo © 2026</p>
       </footer>
     </div>
   )

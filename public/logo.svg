@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 220" width="1000" height="220">
+  <!-- Transparent background -->
+
+  <!-- Left circular D mark: centered at (80, 100), outer r=82, inner r=52 -->
+  <!-- Thick ring with gap at top-right -->
+  <defs>
+    <mask id="d-gap">
+      <rect width="1000" height="220" fill="white"/>
+      <!-- Top-right gap: approximately 50-degree wedge -->
+      <path d="M 80,18 L 160,55 L 155,65 L 80,32 Z" fill="black"/>
+      <path d="M 155,65 L 160,55 Q 170,65 162,80 L 150,75 Z" fill="black"/>
+    </mask>
+  </defs>
+
+  <!-- D mark: outer circle with hole -->
+  <circle cx="80" cy="100" r="82" fill="#0f1f3d" mask="url(#d-gap)"/>
+  <circle cx="80" cy="100" r="50" fill="white" mask="url(#d-gap)"/>
+
+  <!-- Actually let's just draw the D shape directly -->
+  <!-- D outer ring: -->
+  <path d="
+    M 152, 20
+    Q 30, 15 28, 100
+    Q 26, 185 152, 180
+    Q 105, 180 102, 155
+    Q 100, 130 102, 100
+    Q 104, 70 110, 45
+    Q 120, 20 152, 20
+    Z
+    M 110, 50
+    Q 90, 52 80, 65
+    Q 70, 78 70, 100
+    Q 70, 122 80, 135
+    Q 90, 148 110, 150
+    Q 130, 152 140, 130
+    Q 148, 110 148, 100
+    Q 148, 90 140, 70
+    Q 130, 50 110, 50
+    Z
+  " fill="#0f1f3d" fill-rule="evenodd"/>
+
+  <!-- Separator: gold dot -->
+  <circle cx="175" cy="100" r="5" fill="#c4933f"/>
+
+  <!-- DailyConvo wordmark in block letters -->
+  <text
+    x="190" y="152"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="130"
+    font-weight="bold"
+    letter-spacing="3"
+    fill="#0f1f3d">DailyConvo</text>
+</svg>
