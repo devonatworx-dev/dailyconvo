@@ -19,19 +19,27 @@ export default function SharePage() {
   const [inputCode, setInputCode] = useState('')
 
   useEffect(() => {
-    const code = (window.location.pathname.split('/share/')[1] || '') as string
-    if (code) {
-      fetchShare(code)
+    const path = window.location.pathname
+    const code = path.split('/share/')[1]?.split('?')[0] || ''
+    const dataParam = new URLSearchParams(window.location.search).get('d')
+
+    if (code && dataParam) {
+      fetchShare(code, dataParam)
+    } else if (code) {
+      // Legacy: try fetching by code alone (server lookup)
+      fetchShare(code, null)
     } else {
       setLoading(false)
     }
   }, [])
 
-  const fetchShare = async (code: string) => {
+  const fetchShare = async (code: string, dataParam: string | null) => {
     setLoading(true)
     setError('')
     try {
-      const res = await fetch(`/api/share?code=${code}`)
+      let url = `/api/share?code=${encodeURIComponent(code)}`
+      if (dataParam) url += `&data=${encodeURIComponent(dataParam)}`
+      const res = await fetch(url)
       const d = await res.json()
       if (d.success) setData(d.data)
       else setError(d.error || 'Code not found')
@@ -43,7 +51,7 @@ export default function SharePage() {
   const handleLookup = async (e: FormEvent) => {
     e.preventDefault()
     if (!inputCode.trim()) return
-    fetchShare(inputCode.trim().toUpperCase())
+    fetchShare(inputCode.trim().toUpperCase(), null)
   }
 
   if (loading) return (
@@ -67,19 +75,12 @@ export default function SharePage() {
             {theme === 'dark' ? 'Dark' : 'Light'}
           </span>
         </div>
-        <div
-          className="badge mx-auto mb-4"
-          style={{background:'var(--gold-light)',color:'var(--gold)',width:52,height:52,fontSize:20}}
-        >
-          ↗
-        </div>
+        <div className="badge mx-auto mb-4" style={{background:'var(--gold-light)',color:'var(--gold)',width:52,height:52,fontSize:20}}>↗</div>
         <p className="display text-xl font-bold mb-2" style={{color:'var(--navy)'}}>Code Not Found</p>
         <p style={{color:'var(--text-muted)',fontSize:13,marginBottom:24}}>
-          This share code doesn&apos;t exist or may have been removed.
+          This share code doesn&apos;t exist or may have expired.
         </p>
-        <Link href="/" style={{color:'var(--gold)',fontSize:13,textDecoration:'none',fontWeight:600}}>
-          ← Return to DailyConvo
-        </Link>
+        <Link href="/" style={{color:'var(--gold)',fontSize:13,textDecoration:'none',fontWeight:600}}>← Return to DailyConvo</Link>
       </div>
     </div>
   )
@@ -98,15 +99,8 @@ export default function SharePage() {
         </span>
       </div>
       <div className="text-center">
-        <div
-          className="badge mx-auto mb-5"
-          style={{background:'var(--gold-light)',color:'var(--gold)',width:56,height:56,fontSize:22}}
-        >
-          ↗
-        </div>
-        <p className="display text-2xl font-bold mb-2" style={{color:'var(--navy)'}}>
-          View Shared Progress
-        </p>
+        <div className="badge mx-auto mb-5" style={{background:'var(--gold-light)',color:'var(--gold)',width:56,height:56,fontSize:22}}>↗</div>
+        <p className="display text-2xl font-bold mb-2" style={{color:'var(--navy)'}}>View Shared Progress</p>
         <p style={{color:'var(--text-muted)',fontSize:13,marginBottom:28}}>
           Enter the 6-character share code to view someone&apos;s journey.
         </p>
@@ -136,9 +130,7 @@ export default function SharePage() {
           <button type="submit" className="btn-primary">View</button>
         </form>
       </div>
-      <Link href="/" className="label" style={{color:'var(--text-faint)',textDecoration:'none'}}>
-        ← Back to DailyConvo
-      </Link>
+      <Link href="/" className="label" style={{color:'var(--text-faint)',textDecoration:'none'}}>← Back to DailyConvo</Link>
     </div>
   )
 
@@ -173,17 +165,11 @@ export default function SharePage() {
             />
           </div>
           <p className="label mb-2" style={{color:'var(--gold)'}}>Shared Progress</p>
-          <p
-            className="display text-3xl font-bold mb-4"
-            style={{color:'var(--navy)', fontFamily:'var(--font-display)'}}
-          >
+          <p className="display text-3xl font-bold mb-4" style={{color:'var(--navy)', fontFamily:'var(--font-display)'}}>
             {ownerName}&apos;s Journey
           </p>
           <div className="flex items-center justify-center gap-3 mb-3">
-            <span
-              className="display text-4xl font-bold"
-              style={{color:'var(--gold)', fontFamily:'var(--font-display)'}}
-            >
+            <span className="display text-4xl font-bold" style={{color:'var(--gold)', fontFamily:'var(--font-display)'}}>
               {pct}%
             </span>
             <div className="text-left">
@@ -247,10 +233,7 @@ export default function SharePage() {
 
         {/* ── CTA ── */}
         <div className="card" style={{padding:'32px',textAlign:'center'}}>
-          <p
-            className="display text-lg font-semibold mb-2"
-            style={{color:'var(--navy)',fontFamily:'var(--font-display)'}}
-          >
+          <p className="display text-lg font-semibold mb-2" style={{color:'var(--navy)',fontFamily:'var(--font-display)'}}>
             Begin Your Own Journey
           </p>
           <p style={{color:'var(--text-muted)',fontSize:13,marginBottom:24,lineHeight:1.6}}>

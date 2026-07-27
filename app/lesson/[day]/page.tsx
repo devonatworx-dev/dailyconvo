@@ -5,22 +5,33 @@ import { useTheme } from '../../ThemeProvider'
 
 const WEEK_NAMES = ['Awareness & Foundations', 'Active Listening', 'Managing Interruption', 'Confident Speaking']
 const WEEK_COLORS = ['#1a4899', '#1a6b5a', '#8a4f10', '#5a2d82']
+const STORAGE_KEY = 'daily-convo-progress'
 
 interface LessonData {
-  lesson: {
-    day: number; week: number; title: string; concept: string
-    microPractice: string; reflection: string; tip: string
-  }
-  progress: { completed: number; practiceDone: number; reflection: string } | null
+  day: number; week: number; title: string
+  concept: string; microPractice: string; reflection: string; tip: string
+}
+interface DayProgress { completed: number; practiceDone: number; reflection: string | null }
+
+function loadProgress(): Record<number, DayProgress> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    return raw ? JSON.parse(raw) : {}
+  } catch { return {} }
+}
+
+function saveProgressToStorage(progress: Record<number, DayProgress>) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
+  } catch { /* ignore */ }
 }
 
 export default function LessonPage({ params }: { params: Promise<{ day: string }> }) {
   const { theme, toggle } = useTheme()
   const [day, setDay] = useState<number>(1)
   const [resolvedParams, setResolvedParams] = useState<{ day: string } | null>(null)
-  const [data, setData] = useState<{ lesson: LessonData['lesson']; progress: LessonData['progress'] } | null>(null)
+  const [lesson, setLesson] = useState<LessonData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [practiceDone, setPracticeDone] = useState(false)
   const [reflection, setReflection] = useState('')
@@ -33,44 +44,56 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
     })
   }, [params])
 
+  // Load lesson data + restore progress from localStorage
   useEffect(() => {
     if (!resolvedParams) return
+
+    const dayNum = parseInt(resolvedParams.day)
+    const stored = loadProgress()
+    const lp = stored[dayNum]
+    if (lp) {
+      setCompleted(!!lp.completed)
+      setPracticeDone(!!lp.practiceDone)
+      setReflection(lp.reflection || '')
+    }
+
     fetch(`/api/lessons/${resolvedParams.day}`)
       .then(r => r.json())
       .then(d => {
-        if (d.success) {
-          setData(d.data)
-          if (d.data.progress) {
-            setCompleted(!!d.data.progress.completed)
-            setPracticeDone(!!d.data.progress.practiceDone)
-            setReflection(d.data.progress.reflection || '')
-          }
-        }
+        if (d.success) setLesson(d.data.lesson)
         setLoading(false)
       })
   }, [resolvedParams])
 
-  const saveProgress = async (updates: Record<string, unknown> = {}) => {
-    setSaving(true)
-    try {
-      const res = await fetch('/api/progress', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ day, ...updates }),
-      })
-      const d = await res.json()
-      if (d.success) {
-        setSaved(true)
-        setTimeout(() => setSaved(false), 2500)
-      }
-    } finally {
-      setSaving(false)
+  const persistProgress = (updates: Partial<DayProgress>) => {
+    const current = loadProgress()
+    const next = {
+      ...current,
+      [day]: {
+        completed: current[day]?.completed || 0,
+        practiceDone: current[day]?.practiceDone || 0,
+        reflection: current[day]?.reflection || null,
+        ...updates,
+      },
     }
+    saveProgressToStorage(next)
+    setSaved(true)
+    setTimeout(() => setSaved(false), 2500)
   }
 
-  const handleComplete = () => { saveProgress({ completed: !completed }); setCompleted(!completed) }
-  const handlePracticeDone = () => { saveProgress({ practiceDone: !practiceDone }); setPracticeDone(!practiceDone) }
-  const handleReflectionSave = () => { saveProgress({ reflection }) }
+  const handleComplete = () => {
+    const next = !completed
+    setCompleted(next)
+    persistProgress({ completed: next ? 1 : 0 })
+  }
+  const handlePracticeDone = () => {
+    const next = !practiceDone
+    setPracticeDone(next)
+    persistProgress({ practiceDone: next ? 1 : 0 })
+  }
+  const handleReflectionSave = () => {
+    persistProgress({ reflection })
+  }
 
   if (loading || !resolvedParams) return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-5" style={{background:'var(--cream)'}}>
@@ -79,7 +102,7 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
     </div>
   )
 
-  if (!data?.lesson) return (
+  if (!lesson) return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4" style={{background:'var(--cream)'}}>
       <img src={theme === 'dark' ? '/logo-dark.png' : '/logo-new.png'} alt="DailyConvo" style={{width:120, height:'auto', objectFit:'contain'}} />
       <p className="display text-2xl" style={{color:'var(--navy)'}}>Lesson not found</p>
@@ -87,7 +110,6 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
     </div>
   )
 
-  const { lesson } = data
   const weekColor = WEEK_COLORS[lesson.week - 1]
   const prevDay = lesson.day > 1 ? lesson.day - 1 : null
   const nextDay = lesson.day < 30 ? lesson.day + 1 : null
@@ -107,26 +129,12 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
       {/* ── Sticky Nav ── */}
       <header className="nav-header">
         <div className="max-w-lg mx-auto px-6 py-3.5 flex items-center justify-between">
-          <Link
-            href="/"
-            className="flex items-center gap-2"
-            style={{textDecoration:'none', color:'var(--text-muted)', fontSize:13, fontWeight:500}}
-          >
+          <Link href="/" className="flex items-center gap-2" style={{textDecoration:'none', color:'var(--text-muted)', fontSize:13, fontWeight:500}}>
             <span style={{fontSize:16}}>←</span> Home
           </Link>
 
           <div className="flex flex-col items-center">
-            <span
-              className="badge"
-              style={{
-                background:`${weekColor}18`,
-                color:weekColor,
-                width:30,height:30,
-                fontSize:11,
-                fontWeight:700,
-                border:`1.5px solid ${weekColor}30`,
-              }}
-            >
+            <span className="badge" style={{background:`${weekColor}18`,color:weekColor,width:30,height:30,fontSize:11,fontWeight:700,border:`1.5px solid ${weekColor}30`}}>
               {lesson.day}
             </span>
             <span className="label mt-1">Day {lesson.day} of 30</span>
@@ -154,111 +162,52 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
           <div style={{padding:'28px 32px 24px'}}>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <span
-                  className="badge"
-                  style={{
-                    background:`${weekColor}18`,
-                    color:weekColor,
-                    width:28,height:28,
-                    fontSize:10,
-                    border:`1.5px solid ${weekColor}30`,
-                  }}
-                >
+                <span className="badge" style={{background:`${weekColor}18`,color:weekColor,width:28,height:28,fontSize:10,border:`1.5px solid ${weekColor}30`}}>
                   {lesson.day}
                 </span>
                 <span className="label" style={{color:weekColor}}>Week {lesson.week}</span>
               </div>
               {completed && (
-                <span
-                  style={{
-                    background:'var(--success-bg)',
-                    color:'var(--success)',
-                    padding:'4px 12px',
-                    borderRadius:99,
-                    fontSize:11,
-                    fontWeight:700,
-                    letterSpacing:'0.04em',
-                  }}
-                >
+                <span style={{background:'var(--success-bg)',color:'var(--success)',padding:'4px 12px',borderRadius:99,fontSize:11,fontWeight:700,letterSpacing:'0.04em'}}>
                   ✓ Complete
                 </span>
               )}
             </div>
-
-            <h1
-              className="display text-3xl font-bold mb-2"
-              style={{color:'var(--navy)', fontFamily:'var(--font-display)', lineHeight:1.2}}
-            >
+            <h1 className="display text-3xl font-bold mb-2" style={{color:'var(--navy)', fontFamily:'var(--font-display)', lineHeight:1.2}}>
               {lesson.title}
             </h1>
-            <p className="label" style={{color:'var(--text-faint)'}}>
-              {WEEK_NAMES[lesson.week - 1]}
-            </p>
+            <p className="label" style={{color:'var(--text-faint)'}}>{WEEK_NAMES[lesson.week - 1]}</p>
           </div>
         </div>
 
         {/* ── Concept ── */}
-        <div
-          className="card fade-up"
-          style={{padding:'24px 28px', borderLeft:`4px solid ${weekColor}`}}
-        >
+        <div className="card fade-up" style={{padding:'24px 28px', borderLeft:`4px solid ${weekColor}`}}>
           <div className="flex items-center gap-2 mb-3">
-            <span
-              className="display text-xl font-bold"
-              style={{color:weekColor, fontFamily:'var(--font-display)', fontSize:18}}
-            >
-              I.
-            </span>
+            <span className="display text-xl font-bold" style={{color:weekColor, fontFamily:'var(--font-display)', fontSize:18}}>I.</span>
             <p className="label" style={{color:weekColor}}>The Concept</p>
           </div>
-          <p
-            className="text-sm leading-loose"
-            style={{color:'var(--text-muted)', lineHeight:1.8}}
-          >
-            {lesson.concept}
-          </p>
+          <p className="text-sm" style={{color:'var(--text-muted)', lineHeight:1.8}}>{lesson.concept}</p>
         </div>
 
         {/* ── Micro-Practice ── */}
-        <div
-          className="card fade-up"
-          style={{padding:'24px 28px', borderLeft:'4px solid var(--gold)'}}
-        >
+        <div className="card fade-up" style={{padding:'24px 28px', borderLeft:'4px solid var(--gold)'}}>
           <div className="flex items-center gap-2 mb-3">
-            <span
-              className="display text-xl font-bold"
-              style={{color:'var(--gold)', fontFamily:'var(--font-display)', fontSize:18}}
-            >
-              II.
-            </span>
+            <span className="display text-xl font-bold" style={{color:'var(--gold)', fontFamily:'var(--font-display)', fontSize:18}}>II.</span>
             <p className="label" style={{color:'var(--gold)'}}>Today&apos;s Practice</p>
           </div>
-          <p
-            className="text-sm leading-loose mb-5"
-            style={{color:'var(--text-muted)', lineHeight:1.8}}
-          >
-            {lesson.microPractice}
-          </p>
+          <p className="text-sm mb-5" style={{color:'var(--text-muted)', lineHeight:1.8}}>{lesson.microPractice}</p>
 
           <button
             onClick={handlePracticeDone}
-            disabled={saving}
             className={`practice-btn${practiceDone ? ' done' : ''}`}
             style={{
-              display:'flex',
-              alignItems:'center',
-              gap:10,
-              padding:'12px 18px',
+              display:'flex', alignItems:'center', gap:10, padding:'12px 18px',
               borderRadius:'var(--radius-sm)',
               border: practiceDone ? 'none' : '1.5px solid var(--border)',
               background: practiceDone ? 'var(--success-bg)' : 'transparent',
               color: practiceDone ? 'var(--success)' : 'var(--text-muted)',
-              fontWeight:600,
-              fontSize:13,
-              cursor:'pointer',
-              transition:'all 0.2s ease',
-              width:'100%',
-              fontFamily:'var(--font-body)',
+              fontWeight:600, fontSize:13, cursor:'pointer', transition:'all 0.2s ease',
+              width:'100%', fontFamily:'var(--font-body)',
             }}
           >
             <span style={{fontSize:18}}>{practiceDone ? '✓' : '○'}</span>
@@ -270,11 +219,7 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
         <div className="fade-up">
           <div
             className="pro-tip-card"
-            style={{
-              background:'var(--navy)',
-              borderRadius:'var(--radius)',
-              padding:'20px 24px',
-            }}
+            style={{background:'var(--navy)', borderRadius:'var(--radius)', padding:'20px 24px'}}
           >
             <div className="flex items-start gap-3">
               <span style={{fontSize:18, flexShrink:0, marginTop:1, color:'var(--gold)'}}>✦</span>
@@ -291,18 +236,10 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
         {/* ── Reflection ── */}
         <div className="card fade-up" style={{padding:'24px 28px'}}>
           <div className="flex items-center gap-2 mb-4">
-            <span
-              className="display text-xl font-bold"
-              style={{color:'var(--text-faint)', fontFamily:'var(--font-display)', fontSize:18}}
-            >
-              III.
-            </span>
+            <span className="display text-xl font-bold" style={{color:'var(--text-faint)', fontFamily:'var(--font-display)', fontSize:18}}>III.</span>
             <p className="label">Reflection</p>
           </div>
-          <p
-            className="text-sm italic mb-4"
-            style={{color:'var(--text-muted)', lineHeight:1.7}}
-          >
+          <p className="text-sm italic mb-4" style={{color:'var(--text-muted)', lineHeight:1.7}}>
             {lesson.reflection}
           </p>
           <textarea
@@ -315,9 +252,7 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
               padding:'12px 16px',
               border:'1.5px solid var(--border)',
               borderRadius:'var(--radius-sm)',
-              fontSize:14,
-              lineHeight:1.7,
-              outline:'none',
+              fontSize:14, lineHeight:1.7, outline:'none',
               color:'var(--navy)',
               background:'var(--cream)',
               fontFamily:'var(--font-body)',
@@ -331,28 +266,21 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
         <div className="fade-up">
           <button
             onClick={handleComplete}
-            disabled={saving}
             className={completed ? 'btn-done' : 'btn-todo'}
           >
-            {saving ? 'Saving…' : saved ? '✓ Saved' : completed ? '✓ Day Completed' : 'Mark Day as Complete'}
+            {saved ? '✓ Saved' : completed ? '✓ Day Completed' : 'Mark Day as Complete'}
           </button>
         </div>
 
         {/* ── Week label ── */}
         <div className="text-center py-2">
-          <p className="label" style={{color:'var(--text-faint)'}}>
-            {WEEK_NAMES[lesson.week - 1]}
-          </p>
+          <p className="label" style={{color:'var(--text-faint)'}}>{WEEK_NAMES[lesson.week - 1]}</p>
         </div>
 
         {/* ── Navigation ── */}
         <div className="flex justify-between items-center pt-1 pb-4">
           {prevDay ? (
-            <Link
-              href={`/lesson/${prevDay}`}
-              className="btn-outline"
-              style={{textDecoration:'none', display:'flex', alignItems:'center', gap:4}}
-            >
+            <Link href={`/lesson/${prevDay}`} className="btn-outline" style={{textDecoration:'none', display:'flex', alignItems:'center', gap:4}}>
               ← Day {prevDay}
             </Link>
           ) : <div />}
@@ -360,17 +288,9 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
             <Link
               href={`/lesson/${nextDay}`}
               style={{
-                textDecoration:'none',
-                display:'flex',
-                alignItems:'center',
-                gap:4,
-                background:'var(--gold)',
-                color:'white',
-                fontWeight:700,
-                fontSize:13,
-                padding:'10px 18px',
-                borderRadius:'var(--radius-sm)',
-                fontFamily:'var(--font-body)',
+                textDecoration:'none', display:'flex', alignItems:'center', gap:4,
+                background:'var(--gold)', color:'white', fontWeight:700, fontSize:13,
+                padding:'10px 18px', borderRadius:'var(--radius-sm)', fontFamily:'var(--font-body)',
               }}
             >
               Day {nextDay} →
