@@ -274,7 +274,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── Share ── */}
+        {/* ── Your DailyConvo Link ── */}
         <section className="fade-up">
           <div className="card" style={{padding:'28px 32px'}}>
             <div className="flex items-start gap-4 mb-5">
@@ -286,17 +286,17 @@ export default function HomePage() {
               </div>
               <div>
                 <p className="font-semibold mb-1" style={{color:'var(--navy)',fontSize:16,fontFamily:'var(--font-display)'}}>
-                  Share Your Progress
+                  Your DailyConvo Link
                 </p>
                 <p style={{color:'var(--text-muted)',fontSize:13,lineHeight:1.6}}>
-                  Invite a colleague or mentor to follow your journey and reflections.
+                  Save your progress and return anytime with this link — bookmark it to pick up where you left off.
                 </p>
               </div>
             </div>
 
             {shareUrl ? (
               <div className="share-box" style={{background:'var(--navy)',borderRadius:'var(--radius)',padding:'24px',textAlign:'center'}}>
-                <p className="label mb-3 share-box-label">Your Shareable Link</p>
+                <p className="label mb-3 share-box-label">Your DailyConvo Link</p>
                 <p
                   className="share-code-display text-4xl font-bold tracking-widest mb-2"
                   style={{fontFamily:'var(--font-display)'}}
@@ -304,7 +304,7 @@ export default function HomePage() {
                   {shareUrl.split('/share/')[1]?.split('?')[0]}
                 </p>
                 <p className="share-box-subtext" style={{fontSize:12,marginBottom:16}}>
-                  Or copy the full link:
+                  Save this link to return anytime with your progress intact.
                 </p>
                 <div className="share-link-text" style={{background:'rgba(255,255,255,0.08)',borderRadius:8,padding:'10px 14px',marginBottom:16,wordBreak:'break-all',fontSize:12}}>
                   {shareUrl}
@@ -317,7 +317,7 @@ export default function HomePage() {
                   Copy Link
                 </button>
                 <p className="share-hint" style={{fontSize:11,marginTop:10}}>
-                  Share this link — it contains your progress data
+                  Bookmark this in your browser — your progress is saved in the link itself.
                 </p>
               </div>
             ) : (
@@ -343,7 +343,7 @@ export default function HomePage() {
                   required
                 />
                 <button type="submit" disabled={sharing} className="btn-primary btn-generate">
-                  {sharing ? 'Generating…' : 'Generate Code'}
+                  {sharing ? 'Generating…' : 'Save & Get Link'}
                 </button>
               </form>
             )}
