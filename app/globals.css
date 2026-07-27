@@ -314,14 +314,67 @@ textarea, input[type="text"] { font-family: var(--font-body); }
   color: var(--text);
 }
 
-/* ── Pro Tip card — dark mode override ── */
-.dark .pro-tip-card {
-  background: #0d1520 !important;
-  border: 1px solid #1e3050;
+/* ── Section skip nav ── */
+.section-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-display);
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.1s ease;
+  cursor: pointer;
 }
-.dark .pro-tip-card .tip-star { color: var(--gold) !important; }
-.dark .pro-tip-card .tip-label { color: rgba(196,147,63,0.6) !important; }
-.dark .pro-tip-card .tip-text { color: rgba(249,248,245,0.9) !important; }
+.section-tab:hover {
+  background: rgba(196,147,63,0.12);
+  transform: scale(1.15);
+}
+.section-tab:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ── Pro Tip — featured, high-contrast ── */
+.pro-tip-card {
+  background: var(--navy);
+  border-radius: var(--radius);
+  padding: 22px 26px;
+  position: relative;
+  overflow: hidden;
+}
+.pro-tip-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  padding: 1.5px;
+  background: linear-gradient(135deg, var(--gold) 0%, rgba(196,147,63,0.3) 60%, transparent 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+@keyframes tipStar {
+  0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  50% { opacity: 0.7; transform: scale(1.2) rotate(10deg); }
+}
+.tip-star-icon {
+  animation: tipStar 2.5s ease-in-out infinite;
+}
+.dark .pro-tip-card {
+  background: #060e1e !important;
+  border: none;
+}
+.dark .pro-tip-card::before {
+  background: linear-gradient(135deg, var(--gold) 0%, rgba(196,147,63,0.4) 60%, transparent 100%);
+}
+.dark .pro-tip-card .tip-label { color: rgba(196,147,63,0.65) !important; }
+.dark .pro-tip-card .tip-text { color: #f5ead4 !important; }
 
 /* ── Mark Complete / Practice buttons — dark mode ── */
 .dark .btn-todo {

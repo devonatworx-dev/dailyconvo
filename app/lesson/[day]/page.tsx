@@ -133,11 +133,13 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
             <span style={{fontSize:16}}>←</span> Home
           </Link>
 
-          <div className="flex flex-col items-center">
-            <span className="badge" style={{background:`${weekColor}18`,color:weekColor,width:30,height:30,fontSize:11,fontWeight:700,border:`1.5px solid ${weekColor}30`}}>
-              {lesson.day}
-            </span>
-            <span className="label mt-1">Day {lesson.day} of 30</span>
+          {/* Section skip nav */}
+          <div className="flex items-center gap-1">
+            <a href="#concept" className="section-tab" style={{color:weekColor}}>I</a>
+            <span style={{color:'var(--border)',fontSize:10}}>·</span>
+            <a href="#practice" className="section-tab" style={{color:'var(--gold)'}}>II</a>
+            <span style={{color:'var(--border)',fontSize:10}}>·</span>
+            <a href="#reflection" className="section-tab" style={{color:'var(--text-faint)'}}>III</a>
           </div>
 
           <div className="flex items-center gap-2">
@@ -181,7 +183,7 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
         </div>
 
         {/* ── Concept ── */}
-        <div className="card fade-up" style={{padding:'24px 28px', borderLeft:`4px solid ${weekColor}`}}>
+        <div id="concept" className="card fade-up" style={{padding:'24px 28px', borderLeft:`4px solid ${weekColor}`}}>
           <div className="flex items-center gap-2 mb-3">
             <span className="display text-xl font-bold" style={{color:weekColor, fontFamily:'var(--font-display)', fontSize:18}}>I.</span>
             <p className="label" style={{color:weekColor}}>The Concept</p>
@@ -189,8 +191,23 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
           <p className="text-sm" style={{color:'var(--text-muted)', lineHeight:1.8}}>{lesson.concept}</p>
         </div>
 
+        {/* ── Pro Tip — featured above Practice ── */}
+        <div className="fade-up" style={{animationDelay:'100ms'}}>
+          <div className="pro-tip-card">
+            <div className="flex items-start gap-3">
+              <span className="tip-star-icon" style={{fontSize:22, flexShrink:0, marginTop:1, color:'var(--gold)'}}>✦</span>
+              <div>
+                <p className="label mb-1 tip-label" style={{color:'rgba(196,147,63,0.6)'}}>Pro Tip</p>
+                <p className="tip-text" style={{color:'var(--gold)', fontSize:15, lineHeight:1.75, fontStyle:'italic'}}>
+                  {lesson.tip}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* ── Micro-Practice ── */}
-        <div className="card fade-up" style={{padding:'24px 28px', borderLeft:'4px solid var(--gold)'}}>
+        <div id="practice" className="card fade-up" style={{padding:'24px 28px', borderLeft:'4px solid var(--gold)'}}>
           <div className="flex items-center gap-2 mb-3">
             <span className="display text-xl font-bold" style={{color:'var(--gold)', fontFamily:'var(--font-display)', fontSize:18}}>II.</span>
             <p className="label" style={{color:'var(--gold)'}}>Today&apos;s Practice</p>
@@ -215,26 +232,8 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
           </button>
         </div>
 
-        {/* ── Pro Tip ── */}
-        <div className="fade-up">
-          <div
-            className="pro-tip-card"
-            style={{background:'var(--navy)', borderRadius:'var(--radius)', padding:'20px 24px'}}
-          >
-            <div className="flex items-start gap-3">
-              <span style={{fontSize:18, flexShrink:0, marginTop:1, color:'var(--gold)'}}>✦</span>
-              <div>
-                <p className="label mb-1" style={{color:'rgba(196,147,63,0.6)'}}>Pro Tip</p>
-                <p style={{color:'var(--gold)', fontSize:13, lineHeight:1.7, fontStyle:'italic'}}>
-                  {lesson.tip}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* ── Reflection ── */}
-        <div className="card fade-up" style={{padding:'24px 28px'}}>
+        <div id="reflection" className="card fade-up" style={{padding:'24px 28px'}}>
           <div className="flex items-center gap-2 mb-4">
             <span className="display text-xl font-bold" style={{color:'var(--text-faint)', fontFamily:'var(--font-display)', fontSize:18}}>III.</span>
             <p className="label">Reflection</p>
