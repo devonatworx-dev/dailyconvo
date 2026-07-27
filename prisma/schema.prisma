@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Lesson {
+  id          String   @id @default(cuid())
+  day         Int      @unique
+  week        Int
+  title       String
+  concept     String
+  microPractice String
+  reflection  String
+  tip         String
+  createdAt   DateTime @default(now())
+}
+
+model Progress {
+  id          String   @id @default(cuid())
+  day         Int      @unique
+  completed   Boolean  @default(false)
+  practiceDone Boolean @default(false)
+  reflection  String?
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ShareCode {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  ownerName String
+  createdAt DateTime @default(now())
+}
