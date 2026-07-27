@@ -295,18 +295,18 @@ export default function HomePage() {
             </div>
 
             {shareUrl ? (
-              <div style={{background:'var(--navy)',borderRadius:'var(--radius)',padding:'24px',textAlign:'center'}}>
-                <p className="label mb-3" style={{color:'rgba(255,255,255,0.5)'}}>Your Shareable Link</p>
+              <div className="share-box" style={{background:'var(--navy)',borderRadius:'var(--radius)',padding:'24px',textAlign:'center'}}>
+                <p className="label mb-3 share-box-label">Your Shareable Link</p>
                 <p
-                  className="text-4xl font-bold tracking-widest mb-2"
-                  style={{color:'var(--gold)', fontFamily:'var(--font-display)'}}
+                  className="share-code-display text-4xl font-bold tracking-widest mb-2"
+                  style={{fontFamily:'var(--font-display)'}}
                 >
                   {shareUrl.split('/share/')[1]?.split('?')[0]}
                 </p>
-                <p style={{color:'rgba(255,255,255,0.45)',fontSize:12,marginBottom:16}}>
+                <p className="share-box-subtext" style={{fontSize:12,marginBottom:16}}>
                   Or copy the full link:
                 </p>
-                <div style={{background:'rgba(255,255,255,0.08)',borderRadius:8,padding:'10px 14px',marginBottom:16,wordBreak:'break-all',fontSize:12,color:'rgba(255,255,255,0.7)'}}>
+                <div className="share-link-text" style={{background:'rgba(255,255,255,0.08)',borderRadius:8,padding:'10px 14px',marginBottom:16,wordBreak:'break-all',fontSize:12}}>
                   {shareUrl}
                 </div>
                 <button
@@ -316,7 +316,7 @@ export default function HomePage() {
                 >
                   Copy Link
                 </button>
-                <p style={{color:'rgba(255,255,255,0.3)',fontSize:11,marginTop:10}}>
+                <p className="share-hint" style={{fontSize:11,marginTop:10}}>
                   Share this link — it contains your progress data
                 </p>
               </div>

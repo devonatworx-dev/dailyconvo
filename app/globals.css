@@ -405,6 +405,30 @@ textarea, input[type="text"] { font-family: var(--font-body); }
   border: 1.5px solid var(--border);
 }
 
+/* ── Share section on home page — dark mode overrides ── */
+.dark .share-box {
+  background: #060e1e !important;
+  border: 1px solid #1e3050;
+}
+.dark .share-box-label {
+  color: rgba(255,255,255,0.6) !important;
+}
+.dark .share-code-display {
+  color: var(--gold) !important;
+}
+.dark .share-box-subtext {
+  color: rgba(255,255,255,0.5) !important;
+}
+.dark .share-link-text {
+  color: rgba(255,255,255,0.85) !important;
+}
+.dark .share-hint {
+  color: rgba(255,255,255,0.4) !important;
+}
+.dark .share-code-label {
+  color: rgba(255,255,255,0.55) !important;
+}
+
 .monogram {
   width: 40px;
   height: 40px;
