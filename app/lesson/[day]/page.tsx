@@ -243,6 +243,7 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
           <button
             onClick={handlePracticeDone}
             disabled={saving}
+            className={`practice-btn${practiceDone ? ' done' : ''}`}
             style={{
               display:'flex',
               alignItems:'center',
@@ -268,6 +269,7 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
         {/* ── Pro Tip ── */}
         <div className="fade-up">
           <div
+            className="pro-tip-card"
             style={{
               background:'var(--navy)',
               borderRadius:'var(--radius)',
@@ -275,10 +277,10 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
             }}
           >
             <div className="flex items-start gap-3">
-              <span style={{fontSize:18, flexShrink:0, marginTop:1}}>✦</span>
+              <span className="tip-star" style={{fontSize:18, flexShrink:0, marginTop:1, color:'var(--gold)'}}>✦</span>
               <div>
-                <p className="label mb-1" style={{color:'rgba(255,255,255,0.4)'}}>Pro Tip</p>
-                <p style={{color:'rgba(255,255,255,0.85)', fontSize:13, lineHeight:1.7, fontStyle:'italic'}}>
+                <p className="tip-label label mb-1" style={{color:'rgba(255,255,255,0.4)'}}>Pro Tip</p>
+                <p className="tip-text" style={{color:'rgba(255,255,255,0.85)', fontSize:13, lineHeight:1.7, fontStyle:'italic'}}>
                   {lesson.tip}
                 </p>
               </div>

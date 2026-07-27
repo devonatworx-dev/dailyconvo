@@ -314,6 +314,38 @@ textarea, input[type="text"] { font-family: var(--font-body); }
   color: var(--text);
 }
 
+/* ── Pro Tip card — dark mode override ── */
+.dark .pro-tip-card {
+  background: #0d1520;
+  border: 1px solid #1e3050;
+}
+.dark .pro-tip-card .tip-star { color: var(--gold); }
+.dark .pro-tip-card .tip-label { color: rgba(196,147,63,0.6); }
+.dark .pro-tip-card .tip-text { color: rgba(249,248,245,0.9); }
+
+/* ── Mark Complete / Practice buttons — dark mode ── */
+.dark .btn-todo {
+  background: var(--gold);
+  color: #0d1520;
+  box-shadow: 0 2px 8px rgba(196,147,63,0.25);
+}
+.dark .btn-todo:hover { background: #b8832f; }
+
+.dark .practice-btn {
+  background: #1a2a3a;
+  border: 1.5px solid #253345;
+  color: #e8e0cc;
+}
+.dark .practice-btn:hover {
+  border-color: var(--gold);
+  background: #1e2a3a;
+}
+.dark .practice-btn.done {
+  background: #0f2a20;
+  border-color: #2a6049;
+  color: var(--success);
+}
+
 .dark .btn-primary {
   background: var(--gold);
   color: white;
