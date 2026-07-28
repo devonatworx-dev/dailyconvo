@@ -1,364 +1,485 @@
 'use client'
-import { useState, useEffect, FormEvent } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useTheme } from './ThemeProvider'
 
-const WEEK_NAMES = ['Awareness & Foundations', 'Active Listening', 'Managing Interruption', 'Confident Speaking']
-const WEEK_COLORS = ['#1a4899', '#1a6b5a', '#8a4f10', '#5a2d82']
-const STORAGE_KEY = 'daily-convo-progress'
-const LESSONS_URL = '/api/lessons'
-
-interface Lesson {
-  day: number; week: number; title: string
-  concept: string; microPractice: string; reflection: string; tip: string
+const FEATURED_COURSE = {
+  slug: 'dailyconvo',
+  name: 'Executive Communication',
+  tagline: '30-Day Communication Skills Programme',
+  desc: 'A structured daily practice for professionals who want to listen with intent, speak with clarity, and lead with confidence.',
+  duration: '30 days',
+  level: 'Professional',
+  lessons: 30,
+  color: '#1a4899',
+  accent: '#c4933f',
+  badge: 'Featured',
+  features: [
+    'One 5-minute lesson per day',
+    'Practical micro-exercises',
+    'Written reflections',
+    'Progress bookmarking',
+    'Dark & light mode',
+  ],
 }
-interface DayProgress { completed: number; practiceDone: number; reflection: string | null }
 
-function loadProgress(): Record<number, DayProgress> {
-  if (typeof window === 'undefined') return {}
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? JSON.parse(raw) : {}
-  } catch { return {} }
-}
+const OTHER_COURSES = [
+  {
+    name: 'Executive Presence',
+    tagline: '14-Day Programme',
+    desc: 'Build the gravitas and clarity that makes people lean in when you speak.',
+    duration: '14 days',
+    level: 'Advanced',
+    color: '#5a2d82',
+    coming: true,
+  },
+  {
+    name: 'Difficult Conversations',
+    tagline: '10-Day Programme',
+    desc: 'Navigate conflict with composure. Say what needs to be said without burning bridges.',
+    duration: '10 days',
+    level: 'Intermediate',
+    color: '#8a4f10',
+    coming: true,
+  },
+]
 
-function saveProgress(progress: Record<number, DayProgress>) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
-  } catch { /* ignore */ }
-}
+const STEPS = [
+  {
+    num: '01',
+    title: 'Choose your course',
+    desc: 'Pick the programme that fits your growth area — from communication to leadership.',
+  },
+  {
+    num: '02',
+    title: 'Five minutes a day',
+    desc: 'Each day delivers one concept, one practice, and one reflection. No long videos. No homework.',
+  },
+  {
+    num: '03',
+    title: 'Track and return',
+    desc: 'Your progress saves automatically. Get your personal link and pick up exactly where you left off.',
+  },
+]
+
+const TESTIMONIALS = [
+  {
+    quote: 'I started Day 1 thinking I was a good listener. I was wrong. This programme changed how I show up in every conversation.',
+    name: 'Marcus T.',
+    role: 'VP of Operations',
+  },
+  {
+    quote: 'The format is perfect for a busy executive. Five minutes a day, no excuses. The reflection prompts are genuinely thought-provoking.',
+    name: 'Sarah K.',
+    role: 'Managing Director',
+  },
+  {
+    quote: 'I recommended this to my entire leadership team. The section on interruption was a wake-up call for everyone on the floor.',
+    name: 'James R.',
+    role: 'CTO',
+  },
+]
 
 export default function HomePage() {
-  const { theme, toggle } = useTheme()
-  const [lessons, setLessons] = useState<Lesson[]>([])
-  const [progress, setProgress] = useState<Record<number, DayProgress>>({})
-  const [today, setToday] = useState(1)
-  const [shareName, setShareName] = useState('')
-  const [shareUrl, setShareUrl] = useState<string | null>(null)
-  const [sharing, setSharing] = useState(false)
+  const { theme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
 
-  // Load lessons + restore progress from localStorage
-  useEffect(() => {
-    const stored = loadProgress()
-    setProgress(stored)
-
-    fetch(LESSONS_URL)
-      .then(r => r.json())
-      .then(d => {
-        if (d.success) {
-          setLessons(d.data.lessons)
-          // Find first uncompleted day
-          const all: Lesson[] = d.data.lessons
-          const uncompleted = all.find((l: Lesson) => !stored[l.day]?.completed)
-          setToday(uncompleted ? uncompleted.day : 1)
-        }
-      })
-  }, [])
-
-  const handleProgressUpdate = (day: number, update: Partial<DayProgress>) => {
-    const next = {
-      ...progress,
-      [day]: {
-        completed: progress[day]?.completed || 0,
-        practiceDone: progress[day]?.practiceDone || 0,
-        reflection: progress[day]?.reflection || null,
-        ...update,
-      },
-    }
-    setProgress(next)
-    saveProgress(next)
-  }
-
-  // Share: encode ownerName + progress into URL-safe base64, build shareable link
-  const handleShare = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!shareName.trim()) return
-    setSharing(true)
-    try {
-      const res = await fetch('/api/share', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ownerName: shareName.trim(), progress }),
-      })
-      const d = await res.json()
-      if (d.success) {
-        const { code, encoded } = d.data
-        // Full shareable URL — encodes progress in ?d= param for the share page to read
-        const fullUrl = `${window.location.origin}/share/${code}?d=${encoded}`
-        setShareUrl(fullUrl)
-      }
-    } finally {
-      setSharing(false)
-    }
-  }
-
-  if (lessons.length === 0) return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-5" style={{background:'var(--cream)'}}>
-      <img src={theme === 'dark' ? '/logo-dark.png' : '/logo-new.png'} alt="DailyConvo" style={{width:160, height:'auto', objectFit:'contain'}} />
-      <p style={{color:'var(--text-faint)',fontSize:12}} className="label">Loading…</p>
-    </div>
+  if (!mounted) return (
+    <div style={{ minHeight: '100vh', background: 'var(--cream)' }} />
   )
 
-  const totalCompleted = Object.values(progress).filter(p => p.completed).length
-  const pct = Math.round((totalCompleted / lessons.length) * 100)
-
-  const weeks = [1, 2, 3, 4].map(w => ({
-    number: w,
-    name: WEEK_NAMES[w - 1],
-    color: WEEK_COLORS[w - 1],
-    lessons: lessons.filter(l => l.week === w),
-  }))
-
   return (
-    <div className="min-h-screen" style={{background:'var(--cream)'}}>
+    <div style={{ background: 'var(--cream)' }}>
 
-      {/* ── Header ── */}
-      <header style={{background:'var(--surface)', borderBottom:'1px solid var(--border)'}}>
+      {/* ── Hero ── */}
+      <section style={{
+        maxWidth: 1100,
+        margin: '0 auto',
+        padding: '80px 32px 64px',
+        display: 'grid',
+        gridTemplateColumns: '1fr 1fr',
+        gap: 64,
+        alignItems: 'center',
+      }}>
+        <div>
+          <p className="label mb-4" style={{ color: 'var(--gold)' }}>DailyConvo — Executive Coaching Platform</p>
+          <h1 className="display" style={{
+            fontSize: 'clamp(36px, 5vw, 54px)',
+            fontWeight: 700,
+            color: 'var(--navy)',
+            fontFamily: 'var(--font-display)',
+            lineHeight: 1.15,
+            marginBottom: 20,
+            letterSpacing: '-0.02em',
+          }}>
+            Five minutes a day.<br />
+            <span style={{ color: 'var(--gold)' }}>Clearer conversations.</span><br />
+            Lasting confidence.
+          </h1>
+          <p style={{
+            color: 'var(--text-muted)',
+            fontSize: 17,
+            lineHeight: 1.75,
+            marginBottom: 36,
+            maxWidth: 460,
+          }}>
+            A curated daily programme for professionals who want to communicate with more clarity, listen with more intent, and lead with more presence.
+          </p>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <Link href="/dailyconvo" style={{ textDecoration: 'none' }}>
+              <button className="btn-gold" style={{ padding: '14px 32px', fontSize: 15 }}>
+                Start Day 1 Free →
+              </button>
+            </Link>
+            <Link href="/courses" style={{ textDecoration: 'none' }}>
+              <button className="btn-outline" style={{ padding: '13px 28px', fontSize: 14 }}>
+                Browse Courses
+              </button>
+            </Link>
+          </div>
+        </div>
 
-        {/* Hero logo — centered above the main header */}
-        <div className="flex justify-center pt-8 pb-4">
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
           <img
             src={theme === 'dark' ? '/logo-dark.png' : '/logo-new.png'}
             alt="DailyConvo"
-            style={{width:280, maxWidth:'80vw', height:'auto', objectFit:'contain'}}
+            style={{
+              width: '100%',
+              maxWidth: 440,
+              height: 'auto',
+              objectFit: 'contain',
+              filter: 'drop-shadow(0 20px 60px rgba(15,31,61,0.12))',
+            }}
           />
         </div>
+      </section>
 
-        <div className="max-w-xl mx-auto px-6 pb-6">
-
-          {/* Top bar */}
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="display text-xl font-bold" style={{color:'var(--navy)',fontFamily:'var(--font-display)',lineHeight:1.2}}>
-                DailyConvo
-              </p>
-              <p className="label mt-0.5">30-Day Programme</p>
-            </div>
-            <div className="flex items-center gap-4">
-              {/* Theme toggle */}
-              <div className="toggle-wrap" onClick={toggle} role="switch" aria-checked={theme === 'dark'} tabIndex={0}
-                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') toggle() }}>
-                <div className={`toggle-track ${theme === 'dark' ? 'active' : ''}`}>
-                  <div className="toggle-thumb" />
-                </div>
-                <span className={`toggle-label ${theme === 'dark' ? 'active' : ''}`}>
-                  {theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
-                </span>
-              </div>
-              <div className="text-right">
-                <p className="text-3xl font-bold" style={{color:'var(--gold)',fontFamily:'var(--font-display)'}}>
-                  {pct}%
-                </p>
-                <p style={{color:'var(--text-faint)',fontSize:11}} className="label mt-0.5">
-                  {totalCompleted} of {lessons.length} days
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Progress track */}
-          <div className="track">
-            <div className="fill" style={{width:`${pct}%`}} />
-          </div>
-
-          {/* Week summary pills */}
-          <div className="flex gap-2 mt-4 flex-wrap">
-            {weeks.map(w => {
-              const done = w.lessons.filter(l => progress[l.day]?.completed).length
-              const total = w.lessons.length
-              return (
-                <div key={w.number} className="flex items-center gap-1.5" style={{fontSize:11}}>
-                  <div
-                    className="badge"
-                    style={{
-                      width:22,height:22,fontSize:10,
-                      background: done === total ? w.color : `${w.color}18`,
-                      color: done === total ? 'white' : w.color,
-                    }}
-                  >
-                    {done === total ? '✓' : `W${w.number}`}
-                  </div>
-                  <span style={{color:'var(--text-muted)',fontWeight:500}}>{done}/{total}</span>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-xl mx-auto px-6 py-8 space-y-8">
-
-        {/* ── Today's Lesson ── */}
-        {(() => {
-          const lesson = lessons.find(l => l.day === today) || lessons[0]
-          const lp = progress[lesson.day]
-          return (
-            <section className="fade-up">
-              <div className="card" style={{overflow:'hidden'}}>
-                <div style={{height:5, background:'linear-gradient(90deg, var(--navy), var(--navy-light))'}} />
-                <div style={{padding:'28px 32px 24px'}}>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="badge"
-                        style={{
-                          background:`${WEEK_COLORS[lesson.week-1]}18`,
-                          color:WEEK_COLORS[lesson.week-1],
-                          width:28,height:28,fontSize:10,
-                          border:`1.5px solid ${WEEK_COLORS[lesson.week-1]}30`,
-                        }}
-                      >
-                        {lesson.day}
-                      </span>
-                      <span className="label" style={{color:WEEK_COLORS[lesson.week-1]}}>Week {lesson.week}</span>
-                    </div>
-                    {lp?.completed ? (
-                      <span style={{background:'var(--success-bg)',color:'var(--success)',padding:'4px 12px',borderRadius:99,fontSize:11,fontWeight:700}}>✓ Done</span>
-                    ) : (
-                      <span className="label" style={{color:'var(--text-faint)'}}>In Progress</span>
-                    )}
-                  </div>
-                  <h2 className="display text-2xl font-bold mb-3" style={{color:'var(--navy)',fontFamily:'var(--font-display)'}}>
-                    {lesson.title}
-                  </h2>
-                  <p style={{color:'var(--text-muted)',fontSize:14,lineHeight:1.75}}>
-                    {lesson.concept.slice(0, 160)}…
-                  </p>
-                  <div className="flex gap-3 mt-5">
-                    <Link href={`/lesson/${lesson.day}`} style={{textDecoration:'none'}}>
-                      <button className="btn-gold">Start Day {lesson.day} →</button>
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </section>
-          )
-        })()}
-
-        {/* ── Week Overview ── */}
-        <section>
-          <h3 className="display text-lg font-bold mb-4" style={{color:'var(--navy)',fontFamily:'var(--font-display)'}}>
-            Your Journey
-          </h3>
-          <div className="space-y-3">
-            {weeks.map(w => (
-              <div key={w.number} className="card" style={{padding:'18px 20px'}}>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="badge"
-                      style={{background:w.color,color:'white',width:24,height:24,fontSize:11}}
-                    >
-                      {w.number}
-                    </span>
-                    <div>
-                      <p className="font-semibold" style={{color:'var(--navy)',fontSize:14}}>{w.name}</p>
-                      <p className="label" style={{color:'var(--text-faint)'}}>Week {w.number}</p>
-                    </div>
-                  </div>
-                  <span className="font-bold" style={{color:w.color,fontSize:15}}>
-                    {w.lessons.filter(l => progress[l.day]?.completed).length}/{w.lessons.length}
-                  </span>
-                </div>
-                <div className="track" style={{height:3}}>
-                  <div
-                    className="fill"
-                    style={{
-                      width:`${(w.lessons.filter(l => progress[l.day]?.completed).length / w.lessons.length) * 100}%`,
-                      background: w.color,
-                    }}
-                  />
-                </div>
+      {/* ── How it works ── */}
+      <section style={{
+        background: 'var(--surface)',
+        borderTop: '1px solid var(--border)',
+        borderBottom: '1px solid var(--border)',
+        padding: '72px 32px',
+      }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <p className="label mb-3" style={{ textAlign: 'center', color: 'var(--gold)' }}>How it works</p>
+          <h2 className="display" style={{
+            textAlign: 'center',
+            fontSize: 32,
+            fontWeight: 700,
+            color: 'var(--navy)',
+            fontFamily: 'var(--font-display)',
+            marginBottom: 56,
+            letterSpacing: '-0.02em',
+          }}>
+            Simple. Structured. No excuses.
+          </h2>
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 40,
+          }}>
+            {STEPS.map(step => (
+              <div key={step.num}>
+                <p className="display" style={{
+                  fontSize: 48,
+                  fontWeight: 700,
+                  color: 'var(--gold)',
+                  fontFamily: 'var(--font-display)',
+                  marginBottom: 16,
+                  lineHeight: 1,
+                  opacity: 0.35,
+                }}>{step.num}</p>
+                <h3 style={{
+                  fontSize: 17,
+                  fontWeight: 700,
+                  color: 'var(--navy)',
+                  marginBottom: 10,
+                  fontFamily: 'var(--font-display)',
+                }}>{step.title}</h3>
+                <p style={{ color: 'var(--text-muted)', fontSize: 14, lineHeight: 1.7 }}>{step.desc}</p>
               </div>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ── Your DailyConvo Link ── */}
-        <section className="fade-up">
-          <div className="card" style={{padding:'28px 32px'}}>
-            <div className="flex items-start gap-4 mb-5">
-              <div
-                className="badge"
-                style={{background:'var(--gold-light)',color:'var(--gold)',width:44,height:44,fontSize:18,flexShrink:0}}
-              >
-                ↗
-              </div>
-              <div>
-                <p className="font-semibold mb-1" style={{color:'var(--navy)',fontSize:16,fontFamily:'var(--font-display)'}}>
-                  Your DailyConvo Link
-                </p>
-                <p style={{color:'var(--text-muted)',fontSize:13,lineHeight:1.6}}>
-                  Save your progress and return anytime with this link — bookmark it to pick up where you left off.
-                </p>
-              </div>
+      {/* ── Featured course ── */}
+      <section style={{ maxWidth: 1100, margin: '0 auto', padding: '80px 32px' }}>
+        <p className="label mb-3" style={{ color: 'var(--gold)' }}>Featured Programme</p>
+        <h2 className="display" style={{
+          fontSize: 32,
+          fontWeight: 700,
+          color: 'var(--navy)',
+          fontFamily: 'var(--font-display)',
+          marginBottom: 40,
+          letterSpacing: '-0.02em',
+        }}>
+          Executive Communication Skills
+        </h2>
+
+        <div style={{
+          background: 'var(--surface)',
+          border: '1px solid var(--border)',
+          borderRadius: 16,
+          overflow: 'hidden',
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          boxShadow: 'var(--shadow)',
+        }}>
+          {/* Left: info */}
+          <div style={{ padding: '40px 44px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 24 }}>
+              <span style={{
+                background: FEATURED_COURSE.accent,
+                color: 'white',
+                padding: '4px 12px',
+                borderRadius: 99,
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+              }}>
+                {FEATURED_COURSE.badge}
+              </span>
+              <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>{FEATURED_COURSE.level}</span>
             </div>
-
-            {shareUrl ? (
-              <div className="share-box" style={{background:'var(--navy)',borderRadius:'var(--radius)',padding:'24px',textAlign:'center'}}>
-                <p className="label mb-3 share-box-label">Your DailyConvo Link</p>
-                <p
-                  className="share-code-display text-4xl font-bold tracking-widest mb-2"
-                  style={{fontFamily:'var(--font-display)'}}
-                >
-                  {shareUrl.split('/share/')[1]?.split('?')[0]}
-                </p>
-                <p className="share-box-subtext" style={{fontSize:12,marginBottom:16}}>
-                  Save this link to return anytime with your progress intact.
-                </p>
-                <div className="share-link-text" style={{background:'rgba(255,255,255,0.08)',borderRadius:8,padding:'10px 14px',marginBottom:16,wordBreak:'break-all',fontSize:12}}>
-                  {shareUrl}
-                </div>
-                <button
-                  className="btn-gold"
-                  style={{width:'100%'}}
-                  onClick={() => { navigator.clipboard.writeText(shareUrl).catch(() => {}) }}
-                >
-                  Copy Link
-                </button>
-                <p className="share-hint" style={{fontSize:11,marginTop:10}}>
-                  Bookmark this in your browser — your progress is saved in the link itself.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleShare} className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Your name"
-                  value={shareName}
-                  onChange={e => setShareName(e.target.value)}
-                  className="flex-1"
-                  style={{
-                    padding:'11px 16px',
-                    border:'1.5px solid var(--border)',
-                    borderRadius:'var(--radius-sm)',
-                    fontSize:14,
-                    outline:'none',
-                    background:'var(--cream)',
-                    color:'var(--navy)',
-                    fontFamily:'var(--font-body)',
-                  }}
-                  onFocus={e => e.target.style.borderColor = 'var(--gold)'}
-                  onBlur={e => e.target.style.borderColor = 'var(--border)'}
-                  required
-                />
-                <button type="submit" disabled={sharing} className="btn-primary btn-generate">
-                  {sharing ? 'Generating…' : 'Save & Get Link'}
-                </button>
-              </form>
-            )}
+            <h3 className="display" style={{
+              fontSize: 26,
+              fontWeight: 700,
+              color: 'var(--navy)',
+              fontFamily: 'var(--font-display)',
+              marginBottom: 12,
+              lineHeight: 1.2,
+            }}>
+              {FEATURED_COURSE.name}
+            </h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: 14, lineHeight: 1.7, marginBottom: 28 }}>
+              {FEATURED_COURSE.desc}
+            </p>
+            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 32px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {FEATURED_COURSE.features.map(f => (
+                <li key={f} style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--text-muted)', fontSize: 14 }}>
+                  <span style={{ color: 'var(--gold)', fontSize: 14 }}>✓</span> {f}
+                </li>
+              ))}
+            </ul>
+            <Link href="/dailyconvo" style={{ textDecoration: 'none' }}>
+              <button className="btn-gold" style={{ width: '100%', padding: '14px 28px', fontSize: 15 }}>
+                Begin Day 1 — It's Free →
+              </button>
+            </Link>
           </div>
-        </section>
 
-      </main>
+          {/* Right: visual */}
+          <div style={{
+            background: `linear-gradient(135deg, ${FEATURED_COURSE.color}12 0%, ${FEATURED_COURSE.accent}18 100%)`,
+            borderLeft: '1px solid var(--border)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 40,
+            gap: 20,
+          }}>
+            <img
+              src={theme === 'dark' ? '/logo-dark.png' : '/logo-new.png'}
+              alt="DailyConvo"
+              style={{ width: 240, height: 'auto', objectFit: 'contain', opacity: 0.9 }}
+            />
+            <div style={{ textAlign: 'center' }}>
+              <p className="display" style={{
+                fontSize: 52,
+                fontWeight: 700,
+                color: FEATURED_COURSE.accent,
+                fontFamily: 'var(--font-display)',
+                lineHeight: 1,
+              }}>
+                {FEATURED_COURSE.lessons}
+              </p>
+              <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>days of structured practice</p>
+            </div>
+            <div style={{ display: 'flex', gap: 24 }}>
+              {[
+                { label: 'Weeks', val: '4' },
+                { label: 'Lessons', val: '30' },
+                { label: 'Format', val: 'Daily' },
+              ].map(s => (
+                <div key={s.label} style={{ textAlign: 'center' }}>
+                  <p style={{ fontSize: 20, fontWeight: 700, color: 'var(--navy)' }}>{s.val}</p>
+                  <p className="label" style={{ color: 'var(--text-faint)' }}>{s.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
-      {/* Footer */}
-      <footer className="text-center py-10" style={{borderTop:'1px solid var(--border)', background:'var(--surface)'}}>
-        <p className="display text-sm" style={{color:'var(--text-faint)', fontFamily:'var(--font-display)', fontStyle:'italic'}}>
-          Clarity of thought. Confidence of voice.
+      {/* ── Other courses ── */}
+      <section style={{
+        background: 'var(--surface)',
+        borderTop: '1px solid var(--border)',
+        padding: '72px 32px',
+      }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <p className="label mb-3" style={{ color: 'var(--gold)' }}>Coming Soon</p>
+          <h2 className="display" style={{
+            fontSize: 32,
+            fontWeight: 700,
+            color: 'var(--navy)',
+            fontFamily: 'var(--font-display)',
+            marginBottom: 40,
+            letterSpacing: '-0.02em',
+          }}>
+            More courses in development
+          </h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 24 }}>
+            {OTHER_COURSES.map(course => (
+              <div key={course.name} style={{
+                border: '1px solid var(--border)',
+                borderRadius: 12,
+                padding: '28px 32px',
+                background: 'var(--cream)',
+                position: 'relative',
+                overflow: 'hidden',
+              }}>
+                <div style={{ position: 'absolute', top: 0, right: 0, width: 120, height: 120, background: `${course.color}10`, borderRadius: '0 0 0 120px' }} />
+                <span style={{
+                  background: `${course.color}18`,
+                  color: course.color,
+                  padding: '3px 10px',
+                  borderRadius: 99,
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  display: 'inline-block',
+                  marginBottom: 12,
+                }}>
+                  Coming {course.duration}
+                </span>
+                <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--navy)', fontFamily: 'var(--font-display)', marginBottom: 8 }}>{course.name}</h3>
+                <p style={{ color: 'var(--text-muted)', fontSize: 13, lineHeight: 1.65, marginBottom: 16 }}>{course.desc}</p>
+                <p className="label" style={{ color: 'var(--text-faint)' }}>{course.level} · {course.duration}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Testimonials ── */}
+      <section style={{ maxWidth: 1100, margin: '0 auto', padding: '80px 32px' }}>
+        <p className="label mb-3" style={{ textAlign: 'center', color: 'var(--gold)' }}>What professionals say</p>
+        <h2 className="display" style={{
+          textAlign: 'center',
+          fontSize: 32,
+          fontWeight: 700,
+          color: 'var(--navy)',
+          fontFamily: 'var(--font-display)',
+          marginBottom: 52,
+          letterSpacing: '-0.02em',
+        }}>
+          Built for people who lead
+        </h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
+          {TESTIMONIALS.map((t, i) => (
+            <div key={i} style={{
+              background: 'var(--surface)',
+              border: '1px solid var(--border)',
+              borderRadius: 12,
+              padding: '28px 28px 24px',
+              boxShadow: 'var(--shadow)',
+            }}>
+              <p style={{ color: 'var(--gold)', fontSize: 22, marginBottom: 12, lineHeight: 1 }}>"</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: 14, lineHeight: 1.75, fontStyle: 'italic', marginBottom: 20 }}>
+                {t.quote}
+              </p>
+              <p style={{ fontWeight: 700, color: 'var(--navy)', fontSize: 14 }}>{t.name}</p>
+              <p className="label" style={{ color: 'var(--text-faint)', marginTop: 2 }}>{t.role}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── CTA ── */}
+      <section style={{
+        background: 'var(--navy)',
+        padding: '80px 32px',
+        textAlign: 'center',
+      }}>
+        <p className="display" style={{
+          fontSize: 'clamp(28px, 4vw, 42px)',
+          fontWeight: 700,
+          color: 'white',
+          fontFamily: 'var(--font-display)',
+          marginBottom: 16,
+          letterSpacing: '-0.02em',
+          lineHeight: 1.2,
+        }}>
+          Day 1 is free. Start now.
         </p>
-        <p className="label mt-2">DailyConvo © 2026</p>
+        <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 16, marginBottom: 36, maxWidth: 480, margin: '0 auto 36px' }}>
+          No account needed. No credit card. Five minutes to your first lesson.
+        </p>
+        <Link href="/dailyconvo" style={{ textDecoration: 'none' }}>
+          <button style={{
+            background: 'var(--gold)',
+            color: 'white',
+            fontWeight: 700,
+            fontSize: 16,
+            padding: '16px 40px',
+            borderRadius: 8,
+            border: 'none',
+            cursor: 'pointer',
+            fontFamily: 'var(--font-body)',
+            boxShadow: '0 4px 16px rgba(196,147,63,0.35)',
+          }}>
+            Begin Your Journey →
+          </button>
+        </Link>
+      </section>
+
+      {/* ── Footer ── */}
+      <footer style={{
+        background: 'var(--surface)',
+        borderTop: '1px solid var(--border)',
+        padding: '40px 32px',
+      }}>
+        <div style={{
+          maxWidth: 1100,
+          margin: '0 auto',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 20,
+        }}>
+          <div>
+            <img
+              src={theme === 'dark' ? '/logo-dark.png' : '/logo-new.png'}
+              alt="DailyConvo"
+              style={{ height: 28, width: 'auto', objectFit: 'contain', marginBottom: 8 }}
+            />
+            <p className="display" style={{ color: 'var(--text-faint)', fontSize: 13, fontStyle: 'italic', fontFamily: 'var(--font-display)' }}>
+              Clarity of thought. Confidence of voice.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 32 }}>
+            {['Courses', 'DailyConvo', 'About'].map(link => (
+              <Link
+                key={link}
+                href={link === 'Courses' ? '/courses' : link === 'DailyConvo' ? '/dailyconvo' : '/#about'}
+                style={{ color: 'var(--text-faint)', fontSize: 13, textDecoration: 'none', fontWeight: 500 }}
+              >
+                {link}
+              </Link>
+            ))}
+          </div>
+          <p className="label">DailyConvo © 2026</p>
+        </div>
       </footer>
+
     </div>
   )
 }
