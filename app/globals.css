@@ -37,7 +37,7 @@
   --gold-light: #1e2a3a;
   --cream:      #0d1520;
   --surface:    #141e2e;
-  --border:     #253345;
+  --border:     #3d5a80;
   --text:       #e8e0cc;
   --text-muted: #8b95a8;
   --text-faint: #5a6478;
@@ -266,6 +266,11 @@ body {
 
 /* ── Reflection textarea ── */
 textarea, input[type="text"] { font-family: var(--font-body); }
+textarea:focus-visible, input[type="text"]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-color: var(--gold) !important;
+}
 
 /* ── Monogram ── */
 /* ── Toggle Switch ── */
