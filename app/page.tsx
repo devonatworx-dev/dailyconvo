@@ -267,11 +267,9 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-            <Link href="/dailyconvo" style={{ textDecoration: 'none' }}>
-              <button className="btn-gold" style={{ width: '100%', padding: '14px 28px', fontSize: 15 }}>
+              <Link href="/dailyconvo" className="btn-gold" style={{ display: 'block', width: '100%', padding: '14px 28px', fontSize: 15, textAlign: 'center' }}>
                 Begin Day 1 — It's Free →
-              </button>
-            </Link>
+              </Link>
           </div>
 
           {/* Right: visual */}
