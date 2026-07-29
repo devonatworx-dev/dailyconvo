@@ -2,9 +2,10 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useTheme } from './ThemeProvider'
+import Nav from './components/Nav'
 
 const FEATURED_COURSE = {
-  slug: 'dailyconvo',
+  slug: 'executive-comm-skills',
   name: 'Executive Communication',
   tagline: '30-Day Communication Skills Programme',
   desc: 'A structured daily practice for professionals who want to listen with intent, speak with clarity, and lead with confidence.',
@@ -92,7 +93,8 @@ export default function HomePage() {
   return (
     <div style={{ background: 'var(--cream)' }}>
 
-      {/* ── Hero ── */}
+      {/* ── Nav (inside the main container) ── */}
+      <Nav />
       <section style={{
         maxWidth: 1100,
         margin: '0 auto',
@@ -404,7 +406,7 @@ export default function HomePage() {
 
       {/* ── CTA ── */}
       <section style={{
-        background: 'var(--navy)',
+        background: '#0f1f3d',
         padding: '80px 32px',
         textAlign: 'center',
       }}>

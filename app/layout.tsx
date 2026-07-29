@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import "./globals.css"
 import ThemeProvider from "./ThemeProvider"
-import Nav from "./components/Nav"
 
 export const metadata: Metadata = {
   title: "DailyConvo — Executive Communication Skills Coaching",
@@ -22,7 +21,6 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap"
           rel="stylesheet"
         />
-        {/* Inline script to prevent flash of wrong theme */}
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){var t=localStorage.getItem('daily-convo-theme');var p=window.matchMedia('(prefers-color-scheme: dark)').matches;var m=t||(p?'dark':'light');if(m==='dark')document.documentElement.classList.add('dark')})()`,
@@ -31,7 +29,6 @@ export default function RootLayout({
       </head>
       <body>
         <ThemeProvider>
-          <Nav />
           {children}
         </ThemeProvider>
       </body>
