@@ -386,13 +386,13 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
             <button
               onClick={handleReflectionSave}
               style={{
-                background: saved ? '#16a34a' : 'var(--navy)',
-                color: 'white',
+                background: saved ? '#16a34a' : '#c4933f',
+                color: saved ? 'white' : '#0f1f3d',
                 padding: '8px 18px',
                 borderRadius: 7,
-                border: 'none',
+                border: '1.5px solid #c4933f',
                 fontSize: 12,
-                fontWeight: 600,
+                fontWeight: 700,
                 cursor: 'pointer',
                 fontFamily: 'var(--font-body)',
                 transition: 'background 0.2s',
