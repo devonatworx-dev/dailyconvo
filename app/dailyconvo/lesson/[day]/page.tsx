@@ -222,11 +222,13 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
 
       {/* ── Hero logo ── */}
       <div style={{ textAlign: 'center', padding: '28px 24px 0' }}>
-        <img
-          src={theme === 'dark' ? '/logo-dark.png' : '/logo-new.png'}
-          alt="DailyConvo"
-          style={{ width: 180, maxWidth: '60vw', height: 'auto', objectFit: 'contain' }}
-        />
+        <Link href="/">
+          <img
+            src={theme === 'dark' ? '/logo-dark.png' : '/logo-new.png'}
+            alt="DailyConvo"
+            style={{ width: 180, maxWidth: '60vw', height: 'auto', objectFit: 'contain', cursor: 'pointer' }}
+          />
+        </Link>
       </div>
 
       {/* ── Main content ── */}
