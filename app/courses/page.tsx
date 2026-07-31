@@ -59,7 +59,7 @@ export default function CoursesPage() {
   useEffect(() => setMounted(true), [])
 
   const [showCorporateForm, setShowCorporateForm] = useState(false)
-  const [corpForm, setCorpForm] = useState({ name: '', email: '', company: '', teamSize: '', message: '', answer: '' })
+  const [corpForm, setCorpForm] = useState({ name: '', email: '', phone: '', preferredContact: 'email', company: '', teamSize: '', message: '', answer: '', marketingConsent: false })
   const [corpSubmitted, setCorpSubmitted] = useState(false)
   const [mathA] = useState(() => Math.floor(Math.random() * 8) + 2)
   const [mathB] = useState(() => Math.floor(Math.random() * 8) + 2)
@@ -81,7 +81,7 @@ export default function CoursesPage() {
       setCorpSubmitted(true)
       setTimeout(() => {
         setCorpSubmitted(false)
-        setCorpForm({ name: '', email: '', company: '', teamSize: '', message: '', answer: '' })
+        setCorpForm({ name: '', email: '', phone: '', preferredContact: 'email', company: '', teamSize: '', message: '', answer: '', marketingConsent: false })
         setShowCorporateForm(false)
         if (btn) { btn.disabled = false; btn.textContent = 'Send Enquiry' }
       }, 3500)
@@ -359,6 +359,26 @@ export default function CoursesPage() {
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                   <input
+                    type="tel"
+                    placeholder="Phone (optional)"
+                    name="phone"
+                    value={corpForm.phone}
+                    onChange={e => setCorpForm(f => ({ ...f, phone: e.target.value }))}
+                    style={inputStyle}
+                  />
+                  <select
+                    name="preferred_contact"
+                    value={corpForm.preferredContact}
+                    onChange={e => setCorpForm(f => ({ ...f, preferredContact: e.target.value }))}
+                    style={{ ...inputStyle, color: corpForm.preferredContact ? 'var(--text)' : '#aaa' }}
+                  >
+                    <option value="email">Preferred: Email</option>
+                    <option value="phone">Preferred: Phone</option>
+                    <option value="either">Either</option>
+                  </select>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <input
                     placeholder="Company"
                     name="company"
                     value={corpForm.company}
@@ -385,6 +405,18 @@ export default function CoursesPage() {
                   onChange={e => setCorpForm(f => ({ ...f, message: e.target.value }))}
                   style={{ ...inputStyle, resize: 'vertical' }}
                 />
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                  <input
+                    type="checkbox"
+                    name="marketing_consent"
+                    checked={corpForm.marketingConsent}
+                    onChange={e => setCorpForm(f => ({ ...f, marketingConsent: e.target.checked }))}
+                    style={{ marginTop: 3, accentColor: 'var(--gold)', width: 16, height: 16, cursor: 'pointer', flexShrink: 0 }}
+                  />
+                  <span>
+                    I agree to receive communications from DailyConvo about programmes, updates and offers. I can unsubscribe at any time.
+                  </span>
+                </label>
                 <div style={{
                   background: 'var(--gold-light)',
                   border: '1px solid var(--border)',
