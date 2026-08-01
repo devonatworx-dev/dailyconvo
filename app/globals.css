@@ -545,3 +545,14 @@ textarea:focus-visible, input[type="text"]:focus-visible {
   font-weight: 700;
   flex-shrink: 0;
 }
+
+/* ── Storage notice banner ── */
+.storage-notice {
+  text-align: center;
+  padding: 10px 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  line-height: 1.5;
+}
+.storage-notice svg { vertical-align: middle; margin-right: 4px; }
