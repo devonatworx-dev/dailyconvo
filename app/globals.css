@@ -393,6 +393,8 @@ textarea:focus-visible, input[type="text"]:focus-visible {
   position: relative;
   overflow: hidden;
 }
+.pro-tip-card .tip-label { color: var(--gold); }
+.pro-tip-card .tip-text  { color: #f5ead4; }
 .pro-tip-card::before {
   content: '';
   position: absolute;
