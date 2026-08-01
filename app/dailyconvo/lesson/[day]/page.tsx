@@ -325,7 +325,7 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
               <span style={{ fontSize: 20, flexShrink: 0, marginTop: 1, color: 'var(--gold)' }} className="tip-star">★</span>
               <div>
                 <p style={{ fontWeight: 700, fontSize: 13, color: 'var(--gold)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Pro Tip</p>
-                <p style={{ fontSize: 15, lineHeight: 1.75, color: 'var(--text)' }}>{lesson.tip}</p>
+                <p style={{ fontSize: 15, lineHeight: 1.75, color: '#f5ead4' }}>{lesson.tip}</p>
               </div>
             </div>
           </div>
