@@ -75,23 +75,49 @@ export default function HomePage() {
   const [feedbackText, setFeedbackText] = useState('')
   const [feedbackName, setFeedbackName] = useState('')
   const [feedbackEmail, setFeedbackEmail] = useState('')
+  const [feedbackContactEmail, setFeedbackContactEmail] = useState('')
+  const [feedbackConsent, setFeedbackConsent] = useState(false)
   const [feedbackLoading, setFeedbackLoading] = useState(false)
   const [feedbackError, setFeedbackError] = useState('')
+  const [feedbackMathA, setFeedbackMathA] = useState(() => Math.floor(Math.random() * 8) + 2)
+  const [feedbackMathB, setFeedbackMathB] = useState(() => Math.floor(Math.random() * 8) + 2)
+  const [feedbackAnswer, setFeedbackAnswer] = useState('')
   useEffect(() => setMounted(true), [])
+
+  const resetFeedbackForm = () => {
+    setFeedbackSent(false); setFeedbackRating(0); setFeedbackText('')
+    setFeedbackName(''); setFeedbackEmail(''); setFeedbackContactEmail('')
+    setFeedbackConsent(false); setFeedbackError(''); setFeedbackAnswer('')
+    setFeedbackMathA(Math.floor(Math.random() * 8) + 2)
+    setFeedbackMathB(Math.floor(Math.random() * 8) + 2)
+  }
+
+  const openFeedbackModal = () => {
+    resetFeedbackForm()
+    setFeedbackOpen(true)
+  }
 
   const handleFeedbackSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setFeedbackError('')
+    if (parseInt(feedbackAnswer) !== feedbackMathA + feedbackMathB) {
+      setFeedbackError('Incorrect answer. Please try again.')
+      return
+    }
+    if (!feedbackConsent) {
+      setFeedbackError('Please agree to the consent checkbox to submit.')
+      return
+    }
     setFeedbackLoading(true)
     try {
       await emailjs.send(
         'service_cxlz3qw',
         'template_b0v8g0v',
-        { from_name: feedbackName, from_email: feedbackEmail, message: feedbackText, rating: feedbackRating },
+        { from_name: feedbackName, from_email: feedbackEmail, contact_email: feedbackContactEmail, message: feedbackText, rating: feedbackRating, consent: feedbackConsent },
         'cVmlavXeNaxzZvxmT'
       )
       setFeedbackSent(true)
-      setTimeout(() => { setFeedbackOpen(false); setFeedbackSent(false); setFeedbackRating(0); setFeedbackText(''); setFeedbackName(''); setFeedbackEmail('') }, 3000)
+      setTimeout(() => { setFeedbackOpen(false); resetFeedbackForm() }, 3000)
     } catch {
       setFeedbackError('Something went wrong. Please try again.')
     } finally {
@@ -404,7 +430,7 @@ export default function HomePage() {
             <button style={{ background: 'var(--gold)', color: '#0f1f3d', padding: '13px 28px', borderRadius: 8, border: 'none', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Begin Day 1 Free →</button>
           </Link>
           <button
-            onClick={() => { setFeedbackError(''); setFeedbackOpen(true) }}
+            onClick={openFeedbackModal}
             style={{ background: 'var(--surface)', color: 'var(--text-muted)', padding: '13px 28px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-body)' }}
           >Share Feedback</button>
         </div>
@@ -527,10 +553,14 @@ export default function HomePage() {
                     {feedbackRating ? ['', 'Frustrating', 'Needs work', 'Okay', 'Good', 'Excellent'][feedbackRating] : ''}
                   </span>
                 </div>
+                {/* Name + email */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                  <input required placeholder="Your name" value={feedbackName} onChange={e => setFeedbackName(e.target.value)} style={{ padding: '9px 12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, color: 'var(--text)', background: 'var(--surface)', fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box' }} />
-                  <input required type="email" placeholder="Your email" value={feedbackEmail} onChange={e => setFeedbackEmail(e.target.value)} style={{ padding: '9px 12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, color: 'var(--text)', background: 'var(--surface)', fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box' }} />
+                  <input required placeholder="Your name *" value={feedbackName} onChange={e => setFeedbackName(e.target.value)} style={{ padding: '9px 12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, color: 'var(--text)', background: 'var(--surface)', fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box' }} />
+                  <input required type="email" placeholder="Your email *" value={feedbackEmail} onChange={e => setFeedbackEmail(e.target.value)} style={{ padding: '9px 12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, color: 'var(--text)', background: 'var(--surface)', fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box' }} />
                 </div>
+                {/* Optional contact email */}
+                <input type="email" placeholder="Email for us to contact you back (optional)" value={feedbackContactEmail} onChange={e => setFeedbackContactEmail(e.target.value)} style={{ padding: '9px 12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, color: 'var(--text)', background: 'var(--surface)', fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box' }} />
+                {/* Comments */}
                 <textarea
                   placeholder="Tell us what you think…"
                   rows={4}
@@ -538,12 +568,36 @@ export default function HomePage() {
                   onChange={e => setFeedbackText(e.target.value)}
                   style={{ padding: '9px 12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, color: 'var(--text)', background: 'var(--surface)', fontFamily: 'var(--font-body)', outline: 'none', resize: 'vertical', boxSizing: 'border-box', lineHeight: 1.6 }}
                 />
+                {/* Consent */}
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                  <input
+                    type="checkbox"
+                    checked={feedbackConsent}
+                    onChange={e => setFeedbackConsent(e.target.checked)}
+                    style={{ marginTop: 3, accentColor: 'var(--gold)', width: 16, height: 16, cursor: 'pointer', flexShrink: 0 }}
+                  />
+                  <span>I agree to share this feedback with DailyConvo. My name and email will be included.</span>
+                </label>
+                {/* Math CAPTCHA */}
+                <div style={{ background: 'var(--gold-light)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 13, color: 'var(--text-muted)', flex: 1 }}>What is {feedbackMathA} + {feedbackMathB}? <span style={{ color: '#c00' }}>*</span></span>
+                  <input
+                    required
+                    type="number"
+                    inputMode="numeric"
+                    placeholder="?"
+                    value={feedbackAnswer}
+                    onChange={e => setFeedbackAnswer(e.target.value)}
+                    style={{ width: 64, padding: '6px 10px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 14, textAlign: 'center', color: 'var(--text)', background: 'var(--surface)', fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box' }}
+                  />
+                </div>
+                {/* Error */}
                 {feedbackError && (
-                  <p style={{ color: '#c00', fontSize: 13, textAlign: 'center', margin: '8px 0 0' }}>{feedbackError}</p>
+                  <p style={{ color: '#c00', fontSize: 13, textAlign: 'center', margin: 0 }}>{feedbackError}</p>
                 )}
                 <button
                   type="submit"
-                  disabled={!feedbackRating || feedbackLoading}
+                  disabled={!feedbackRating || !feedbackConsent || feedbackLoading}
                   style={{
                     background: feedbackRating && !feedbackLoading ? 'var(--gold)' : 'var(--border)',
                     color: feedbackRating && !feedbackLoading ? '#0f1f3d' : 'var(--text-faint)',
