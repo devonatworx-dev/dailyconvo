@@ -509,6 +509,21 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
           Your progress is saved locally in your browser — no account needed
         </div>
 
+        {/* ── Feedback CTA (Day 30 only) ── */}
+        {lesson.day === 30 && (
+          <div style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid var(--border)', textAlign: 'center' }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: 14, marginBottom: 14 }}>
+              You've completed all 30 days. We'd love to hear your experience.
+            </p>
+            <button
+              onClick={() => { window.location.href = '/?feedback=1' }}
+              style={{ background: 'var(--gold)', color: '#0f1f3d', padding: '11px 24px', borderRadius: 8, border: 'none', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)' }}
+            >
+              Share Your Feedback →
+            </button>
+          </div>
+        )}
+
         {/* ── Personal Share Link ── */}
         <div style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid var(--border)' }}>
           {!shareLink ? (

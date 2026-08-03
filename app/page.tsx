@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, FormEvent } from 'react'
 import Link from 'next/link'
 import { useTheme } from './ThemeProvider'
 import Nav from './components/Nav'
@@ -64,8 +64,6 @@ const STEPS = [
   },
 ]
 
-
-
 export default function HomePage() {
   const { theme } = useTheme()
   const [mounted, setMounted] = useState(false)
@@ -82,7 +80,21 @@ export default function HomePage() {
   const [feedbackMathA, setFeedbackMathA] = useState(() => Math.floor(Math.random() * 8) + 2)
   const [feedbackMathB, setFeedbackMathB] = useState(() => Math.floor(Math.random() * 8) + 2)
   const [feedbackAnswer, setFeedbackAnswer] = useState('')
+
   useEffect(() => setMounted(true), [])
+
+  // Auto-open feedback modal when arriving from Day 30 via ?feedback=1
+  useEffect(() => {
+    if (!mounted) return
+    if (new URLSearchParams(window.location.search).get('feedback') === '1') {
+      resetFeedbackForm()
+      setFeedbackOpen(true)
+    }
+  }, [mounted])
+
+  if (!mounted) return (
+    <div style={{ minHeight: '100vh', background: 'var(--cream)' }} />
+  )
 
   const resetFeedbackForm = () => {
     setFeedbackSent(false); setFeedbackRating(0); setFeedbackText('')
@@ -92,42 +104,23 @@ export default function HomePage() {
     setFeedbackMathB(Math.floor(Math.random() * 8) + 2)
   }
 
-  const openFeedbackModal = () => {
-    resetFeedbackForm()
-    setFeedbackOpen(true)
-  }
+  const openFeedbackModal = () => { resetFeedbackForm(); setFeedbackOpen(true) }
 
-  const handleFeedbackSubmit = async (e: React.FormEvent) => {
+  const handleFeedbackSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setFeedbackError('')
-    if (parseInt(feedbackAnswer) !== feedbackMathA + feedbackMathB) {
-      setFeedbackError('Incorrect answer. Please try again.')
-      return
-    }
-    if (!feedbackConsent) {
-      setFeedbackError('Please agree to the consent checkbox to submit.')
-      return
-    }
+    if (parseInt(feedbackAnswer) !== feedbackMathA + feedbackMathB) { setFeedbackError('Incorrect answer. Please try again.'); return }
+    if (!feedbackConsent) { setFeedbackError('Please agree to the consent checkbox to submit.'); return }
     setFeedbackLoading(true)
     try {
-      await emailjs.send(
-        'service_cxlz3qw',
-        'template_b0v8g0v',
+      await emailjs.send('service_cxlz3qw', 'template_b0v8g0v',
         { from_name: feedbackName, from_email: feedbackEmail, contact_email: feedbackContactEmail, message: feedbackText, rating: feedbackRating, consent: feedbackConsent },
-        'cVmlavXeNaxzZvxmT'
-      )
+        'cVmlavXeNaxzZvxmT')
       setFeedbackSent(true)
       setTimeout(() => { setFeedbackOpen(false); resetFeedbackForm() }, 3000)
-    } catch {
-      setFeedbackError('Something went wrong. Please try again.')
-    } finally {
-      setFeedbackLoading(false)
-    }
+    } catch { setFeedbackError('Something went wrong. Please try again.') }
+    finally { setFeedbackLoading(false) }
   }
-
-  if (!mounted) return (
-    <div style={{ minHeight: '100vh', background: 'var(--cream)' }} />
-  )
 
   return (
     <>
