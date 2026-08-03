@@ -11,11 +11,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/courses`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
   ]
 
+  // Only Day 1 needs indexing — curriculum pages are navigated, not searched
   const lessonRoutes: MetadataRoute.Sitemap = LESSONS.map((l) => ({
     url: `${SITE_URL}/dailyconvo/lesson/${l.day}`,
     lastModified: now,
     changeFrequency: "monthly",
-    priority: l.day === 1 ? 0.7 : 0.5,
+    priority: l.day === 1 ? 0.7 : 0,
   }))
 
   return [...staticRoutes, ...lessonRoutes]

@@ -538,17 +538,6 @@ export default function HomePage() {
                   onChange={e => setFeedbackText(e.target.value)}
                   style={{ padding: '9px 12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, color: 'var(--text)', background: 'var(--surface)', fontFamily: 'var(--font-body)', outline: 'none', resize: 'vertical', boxSizing: 'border-box', lineHeight: 1.6 }}
                 />
-                <button
-                  type="submit"
-                  disabled={!feedbackRating || feedbackLoading}
-                  style={{
-                    background: feedbackRating && !feedbackLoading ? 'var(--gold)' : 'var(--border)',
-                    color: feedbackRating && !feedbackLoading ? '#0f1f3d' : 'var(--text-faint)',
-                    padding: '12px 20px', borderRadius: 8, border: 'none',
-                    fontSize: 14, fontWeight: 700, cursor: feedbackRating && !feedbackLoading ? 'pointer' : 'not-allowed',
-                    fontFamily: 'var(--font-body)', transition: 'background 0.2s',
-                  }}
-                />
                 {feedbackError && (
                   <p style={{ color: '#c00', fontSize: 13, textAlign: 'center', margin: '8px 0 0' }}>{feedbackError}</p>
                 )}
