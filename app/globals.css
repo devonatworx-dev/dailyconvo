@@ -39,8 +39,8 @@
   --surface:    #141e2e;
   --border:     #3d5a80;
   --text:       #e8e0cc;
-  --text-muted: #8b95a8;
-  --text-faint: #5a6478;
+  --text-muted: #a6b0c4; /* WCAG AA on #0d1520 (7.0:1) */
+  --text-faint: #8b95a8; /* WCAG AA on #0d1520 (5.6:1) — was #5a6478 (3.08:1, fails) */
   --success:    #4aba8a;
   --success-bg: #0f2a20;
 

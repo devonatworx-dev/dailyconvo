@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useTheme } from '@/app/ThemeProvider'
-import curriculum from '@/lib/curriculum'
+import curriculum, { LESSONS } from '@/lib/curriculum'
 
 const WEEK_NAMES = ['Awareness & Foundations', 'Active Listening', 'Managing Interruption', 'Confident Speaking']
 const STORAGE_KEY = 'daily-convo-progress'
@@ -26,23 +26,32 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
   const { theme, toggle } = useTheme()
   const [day, setDay] = useState(1)
   const [resolvedParams, setResolvedParams] = useState<{ day: string } | null>(null)
-  const [lesson, setLesson] = useState<typeof curriculum.LESSONS[0] | null>(null)
+  const [lesson, setLesson] = useState<typeof LESSONS[0] | null>(null)
   const [loading, setLoading] = useState(true)
+  const [invalidDay, setInvalidDay] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [practiceDone, setPracticeDone] = useState(false)
   const [reflection, setReflection] = useState('')
   const [saved, setSaved] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const [progress, setProgress] = useState<Record<number, DayProgress>>({})
+  const [shareOpen, setShareOpen] = useState(false)
+  const [shareName, setShareName] = useState('')
+  const [shareLink, setShareLink] = useState('')
+  const [shareCopied, setShareCopied] = useState(false)
+  const [shareLoading, setShareLoading] = useState(false)
 
   useEffect(() => { params.then(p => { setResolvedParams(p); setDay(parseInt(p.day)) }) }, [params])
 
   useEffect(() => {
     if (!resolvedParams) return
     const dayNum = parseInt(resolvedParams.day)
+    const valid = dayNum >= 1 && dayNum <= LESSONS.length
+    if (!valid) { setInvalidDay(true); setLoading(false); return }
+    setInvalidDay(false)
     const stored = loadProgress()
     setProgress(stored)
-    const lessonData = curriculum.LESSONS.find(l => l.day === dayNum) || curriculum.LESSONS[0]
+    const lessonData = curriculum.LESSONS.find(l => l.day === dayNum)!
     setLesson(lessonData)
     const state = stored[dayNum] || { completed: 0, practiceDone: 0, reflection: null }
     setCompleted(state.completed === 1)
@@ -76,9 +85,44 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
     setTimeout(() => setSaved(false), 2000)
   }
 
+  const handleGetShareLink = async () => {
+    if (!shareName.trim()) return
+    setShareLoading(true)
+    try {
+      const res = await fetch('/api/share', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ownerName: shareName.trim(), progress }),
+      })
+      const json = await res.json()
+      if (json.success) {
+        const params = new URLSearchParams({ d: json.data.encoded })
+        const link = `${window.location.origin}/dailyconvo/share/${json.data.code}?${params}`
+        setShareLink(link)
+      }
+    } finally {
+      setShareLoading(false)
+    }
+  }
+
+  const handleCopyLink = async () => {
+    if (!shareLink) return
+    try {
+      await navigator.clipboard.writeText(shareLink)
+      setShareCopied(true)
+      setTimeout(() => setShareCopied(false), 2000)
+    } catch { /* clipboard unavailable */ }
+  }
+
   const currentDay = day
   const totalDays = curriculum.LESSONS.length
 
+  if (invalidDay) return (
+    <div style={{ minHeight: '100vh', background: 'var(--cream)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 12 }}>
+      <p style={{ color: 'var(--text-faint)', fontSize: 13 }} className="label">Day not found</p>
+      <Link href="/dailyconvo/lesson/1" style={{ color: 'var(--gold)', fontFamily: 'var(--font-body)', fontSize: 14 }}>← Start from Day 1</Link>
+    </div>
+  )
   if (loading || !lesson) return (
     <div style={{ minHeight: '100vh', background: 'var(--cream)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16 }}>
       <img src={theme === 'dark' ? '/logo-dark.png' : '/logo-new.png'} alt="DailyConvo" style={{ width: 200, height: 'auto', objectFit: 'contain' }} />
@@ -463,6 +507,105 @@ export default function LessonPage({ params }: { params: Promise<{ day: string }
         <div className="storage-notice">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
           Your progress is saved locally in your browser — no account needed
+        </div>
+
+        {/* ── Personal Share Link ── */}
+        <div style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid var(--border)' }}>
+          {!shareLink ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-body)', margin: 0 }}>
+                Save your progress and continue on any device:
+              </p>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <input
+                  type="text"
+                  placeholder="Your name"
+                  value={shareName}
+                  onChange={e => setShareName(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && handleGetShareLink()}
+                  style={{
+                    flex: 1, minWidth: 140,
+                    padding: '9px 12px',
+                    borderRadius: 8,
+                    border: '1.5px solid var(--border)',
+                    fontSize: 13,
+                    color: 'var(--text)',
+                    background: 'var(--surface)',
+                    fontFamily: 'var(--font-body)',
+                    outline: 'none',
+                  }}
+                  onFocus={e => e.target.style.borderColor = 'var(--gold)'}
+                  onBlur={e => e.target.style.borderColor = 'var(--border)'}
+                />
+                <button
+                  onClick={handleGetShareLink}
+                  disabled={!shareName.trim() || shareLoading}
+                  style={{
+                    padding: '9px 16px',
+                    borderRadius: 8,
+                    border: '1.5px solid var(--gold)',
+                    background: shareName.trim() && !shareLoading ? 'var(--gold)' : 'var(--border)',
+                    color: shareName.trim() && !shareLoading ? '#0f1f3d' : 'var(--text-faint)',
+                    fontSize: 13,
+                    fontWeight: 700,
+                    cursor: shareName.trim() && !shareLoading ? 'pointer' : 'not-allowed',
+                    fontFamily: 'var(--font-body)',
+                    transition: 'all 0.2s',
+                  }}
+                >
+                  {shareLoading ? 'Generating…' : 'Get Personal Link'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-body)', margin: 0 }}>
+                Your personal link:
+              </p>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <input
+                  type="text"
+                  readOnly
+                  value={shareLink}
+                  style={{
+                    flex: 1, minWidth: 0,
+                    padding: '9px 12px',
+                    borderRadius: '8px 0 0 8px',
+                    border: '1.5px solid var(--border)',
+                    borderRight: 'none',
+                    fontSize: 12,
+                    color: 'var(--text-muted)',
+                    background: 'var(--surface)',
+                    fontFamily: 'var(--font-body)',
+                    outline: 'none',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                />
+                <button
+                  onClick={handleCopyLink}
+                  style={{
+                    padding: '9px 16px',
+                    borderRadius: '0 8px 8px 0',
+                    border: '1.5px solid var(--gold)',
+                    background: shareCopied ? 'var(--success)' : 'var(--gold)',
+                    color: shareCopied ? 'white' : '#0f1f3d',
+                    fontSize: 13,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    fontFamily: 'var(--font-body)',
+                    transition: 'all 0.2s',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {shareCopied ? '✓ Copied!' : 'Copy Link'}
+                </button>
+              </div>
+              <p style={{ fontSize: 12, color: 'var(--text-faint)', fontFamily: 'var(--font-body)', margin: 0 }}>
+                Bookmark this link to return. Share it to continue on another device.
+              </p>
+            </div>
+          )}
         </div>
 
       </main>
