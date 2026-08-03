@@ -76,10 +76,12 @@ export default function HomePage() {
   const [feedbackName, setFeedbackName] = useState('')
   const [feedbackEmail, setFeedbackEmail] = useState('')
   const [feedbackLoading, setFeedbackLoading] = useState(false)
+  const [feedbackError, setFeedbackError] = useState('')
   useEffect(() => setMounted(true), [])
 
   const handleFeedbackSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setFeedbackError('')
     setFeedbackLoading(true)
     try {
       await emailjs.send(
@@ -91,7 +93,7 @@ export default function HomePage() {
       setFeedbackSent(true)
       setTimeout(() => { setFeedbackOpen(false); setFeedbackSent(false); setFeedbackRating(0); setFeedbackText(''); setFeedbackName(''); setFeedbackEmail('') }, 3000)
     } catch {
-      alert('Something went wrong. Please try again or email us directly.')
+      setFeedbackError('Something went wrong. Please try again.')
     } finally {
       setFeedbackLoading(false)
     }
@@ -402,7 +404,7 @@ export default function HomePage() {
             <button style={{ background: 'var(--gold)', color: '#0f1f3d', padding: '13px 28px', borderRadius: 8, border: 'none', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Begin Day 1 Free →</button>
           </Link>
           <button
-            onClick={() => setFeedbackOpen(true)}
+            onClick={() => { setFeedbackError(''); setFeedbackOpen(true) }}
             style={{ background: 'var(--surface)', color: 'var(--text-muted)', padding: '13px 28px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-body)' }}
           >Share Feedback</button>
         </div>
@@ -536,6 +538,20 @@ export default function HomePage() {
                   onChange={e => setFeedbackText(e.target.value)}
                   style={{ padding: '9px 12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, color: 'var(--text)', background: 'var(--surface)', fontFamily: 'var(--font-body)', outline: 'none', resize: 'vertical', boxSizing: 'border-box', lineHeight: 1.6 }}
                 />
+                <button
+                  type="submit"
+                  disabled={!feedbackRating || feedbackLoading}
+                  style={{
+                    background: feedbackRating && !feedbackLoading ? 'var(--gold)' : 'var(--border)',
+                    color: feedbackRating && !feedbackLoading ? '#0f1f3d' : 'var(--text-faint)',
+                    padding: '12px 20px', borderRadius: 8, border: 'none',
+                    fontSize: 14, fontWeight: 700, cursor: feedbackRating && !feedbackLoading ? 'pointer' : 'not-allowed',
+                    fontFamily: 'var(--font-body)', transition: 'background 0.2s',
+                  }}
+                />
+                {feedbackError && (
+                  <p style={{ color: '#c00', fontSize: 13, textAlign: 'center', margin: '8px 0 0' }}>{feedbackError}</p>
+                )}
                 <button
                   type="submit"
                   disabled={!feedbackRating || feedbackLoading}
