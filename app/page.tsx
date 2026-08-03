@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useTheme } from './ThemeProvider'
 import Nav from './components/Nav'
+import emailjs from '@emailjs/browser'
 
 const FEATURED_COURSE = {
   slug: 'executive-comm-skills',
@@ -63,34 +64,45 @@ const STEPS = [
   },
 ]
 
-const TESTIMONIALS = [
-  {
-    quote: 'I started Day 1 thinking I was a good listener. I was wrong. This programme changed how I show up in every conversation.',
-    name: 'Marcus T.',
-    role: 'VP of Operations',
-  },
-  {
-    quote: 'The format is perfect for a busy executive. Five minutes a day, no excuses. The reflection prompts are genuinely thought-provoking.',
-    name: 'Sarah K.',
-    role: 'Managing Director',
-  },
-  {
-    quote: 'I recommended this to my entire leadership team. The section on interruption was a wake-up call for everyone on the floor.',
-    name: 'James R.',
-    role: 'CTO',
-  },
-]
+
 
 export default function HomePage() {
   const { theme } = useTheme()
   const [mounted, setMounted] = useState(false)
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
+  const [feedbackSent, setFeedbackSent] = useState(false)
+  const [feedbackRating, setFeedbackRating] = useState(0)
+  const [feedbackText, setFeedbackText] = useState('')
+  const [feedbackName, setFeedbackName] = useState('')
+  const [feedbackEmail, setFeedbackEmail] = useState('')
+  const [feedbackLoading, setFeedbackLoading] = useState(false)
   useEffect(() => setMounted(true), [])
+
+  const handleFeedbackSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setFeedbackLoading(true)
+    try {
+      await emailjs.send(
+        'service_cxlz3qw',
+        'template_dailyconvo_feedback',
+        { from_name: feedbackName, from_email: feedbackEmail, message: feedbackText, rating: feedbackRating },
+        'cVmlavXeNaxzZvxmT'
+      )
+      setFeedbackSent(true)
+      setTimeout(() => { setFeedbackOpen(false); setFeedbackSent(false); setFeedbackRating(0); setFeedbackText(''); setFeedbackName(''); setFeedbackEmail('') }, 3000)
+    } catch {
+      alert('Something went wrong. Please try again or email us directly.')
+    } finally {
+      setFeedbackLoading(false)
+    }
+  }
 
   if (!mounted) return (
     <div style={{ minHeight: '100vh', background: 'var(--cream)' }} />
   )
 
   return (
+    <>
     <div style={{ background: 'var(--cream)' }}>
 
       {/* ── Nav (inside the main container) ── */}
@@ -368,37 +380,31 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Testimonials ── */}
+      {/* ── Social Proof ── */}
       <section style={{ maxWidth: 1100, margin: '0 auto', padding: '80px 32px' }}>
-        <p className="label mb-3" style={{ textAlign: 'center', color: 'var(--gold)' }}>What professionals say</p>
+        <p className="label mb-3" style={{ textAlign: 'center', color: 'var(--gold)' }}>Join professionals on the waitlist</p>
         <h2 className="display" style={{
           textAlign: 'center',
           fontSize: 32,
           fontWeight: 700,
           color: 'var(--navy)',
           fontFamily: 'var(--font-display)',
-          marginBottom: 52,
+          marginBottom: 16,
           letterSpacing: '-0.02em',
         }}>
-          Built for people who lead
+          Try it. Day 1 is free.
         </h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
-          {TESTIMONIALS.map((t, i) => (
-            <div key={i} style={{
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: 12,
-              padding: '28px 28px 24px',
-              boxShadow: 'var(--shadow)',
-            }}>
-              <p style={{ color: 'var(--gold)', fontSize: 22, marginBottom: 12, lineHeight: 1 }}>"</p>
-              <p style={{ color: 'var(--text-muted)', fontSize: 14, lineHeight: 1.75, fontStyle: 'italic', marginBottom: 20 }}>
-                {t.quote}
-              </p>
-              <p style={{ fontWeight: 700, color: 'var(--navy)', fontSize: 14 }}>{t.name}</p>
-              <p className="label" style={{ color: 'var(--text-faint)', marginTop: 2 }}>{t.role}</p>
-            </div>
-          ))}
+        <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: 16, marginBottom: 40, maxWidth: 480, margin: '0 auto 40px' }}>
+          No account needed. No credit card. Five minutes to your first lesson.
+        </p>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <Link href="/dailyconvo" style={{ textDecoration: 'none' }}>
+            <button style={{ background: 'var(--gold)', color: '#0f1f3d', padding: '13px 28px', borderRadius: 8, border: 'none', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Begin Day 1 Free →</button>
+          </Link>
+          <button
+            onClick={() => setFeedbackOpen(true)}
+            style={{ background: 'var(--surface)', color: 'var(--text-muted)', padding: '13px 28px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-body)' }}
+          >Share Feedback</button>
         </div>
       </section>
 
@@ -480,6 +486,76 @@ export default function HomePage() {
         </div>
       </footer>
 
+      {feedbackOpen && (
+        <div
+          style={{
+            position: 'fixed', inset: 0,
+            background: 'rgba(0,0,0,0.55)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            zIndex: 999, padding: '0 16px',
+          }}
+          onClick={(e) => { if (e.target === e.currentTarget) setFeedbackOpen(false) }}
+        >
+          <div style={{
+            background: 'var(--surface)',
+            borderRadius: 16, padding: '40px 36px',
+            maxWidth: 480, width: '100%', position: 'relative',
+            boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
+          }}>
+            <button
+              onClick={() => setFeedbackOpen(false)}
+              style={{ position: 'absolute', top: 16, right: 20, background: 'none', border: 'none', fontSize: 24, cursor: 'pointer', color: 'var(--text-muted)', lineHeight: 1 }}
+            >×</button>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}>Share your experience</h2>
+            <p style={{ color: 'var(--text-muted)', fontSize: 14, marginBottom: 24, lineHeight: 1.5 }}>
+              Have you completed any days? We'd love to hear what worked — or what didn't.
+            </p>
+            {feedbackSent ? (
+              <div style={{ background: '#eaf4ee', border: '1px solid #2a6049', borderRadius: 8, padding: '16px', color: '#2a6049', fontSize: 14, fontWeight: 600, textAlign: 'center' }}>
+                Thanks! Your feedback helps us improve.
+              </div>
+            ) : (
+              <form onSubmit={handleFeedbackSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {/* Star rating */}
+                <div style={{ display: 'flex', gap: 6 }}>
+                  {[1, 2, 3, 4, 5].map(s => (
+                    <button key={s} type="button" onClick={() => setFeedbackRating(s)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 28, color: s <= feedbackRating ? 'var(--gold)' : 'var(--border)', padding: 0, lineHeight: 1 }}>★</button>
+                  ))}
+                  <span style={{ fontSize: 13, color: 'var(--text-faint)', alignSelf: 'center', marginLeft: 4 }}>
+                    {feedbackRating ? ['', 'Frustrating', 'Needs work', 'Okay', 'Good', 'Excellent'][feedbackRating] : ''}
+                  </span>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <input required placeholder="Your name" value={feedbackName} onChange={e => setFeedbackName(e.target.value)} style={{ padding: '9px 12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, color: 'var(--text)', background: 'var(--surface)', fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box' }} />
+                  <input required type="email" placeholder="Your email" value={feedbackEmail} onChange={e => setFeedbackEmail(e.target.value)} style={{ padding: '9px 12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, color: 'var(--text)', background: 'var(--surface)', fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box' }} />
+                </div>
+                <textarea
+                  placeholder="Tell us what you think…"
+                  rows={4}
+                  value={feedbackText}
+                  onChange={e => setFeedbackText(e.target.value)}
+                  style={{ padding: '9px 12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, color: 'var(--text)', background: 'var(--surface)', fontFamily: 'var(--font-body)', outline: 'none', resize: 'vertical', boxSizing: 'border-box', lineHeight: 1.6 }}
+                />
+                <button
+                  type="submit"
+                  disabled={!feedbackRating || feedbackLoading}
+                  style={{
+                    background: feedbackRating && !feedbackLoading ? 'var(--gold)' : 'var(--border)',
+                    color: feedbackRating && !feedbackLoading ? '#0f1f3d' : 'var(--text-faint)',
+                    padding: '12px 20px', borderRadius: 8, border: 'none',
+                    fontSize: 14, fontWeight: 700, cursor: feedbackRating && !feedbackLoading ? 'pointer' : 'not-allowed',
+                    fontFamily: 'var(--font-body)', transition: 'background 0.2s',
+                  }}
+                >
+                  {feedbackLoading ? 'Sending…' : 'Send Feedback'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
     </div>
+    </>
   )
 }
