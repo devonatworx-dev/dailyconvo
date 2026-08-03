@@ -84,7 +84,7 @@ export default function HomePage() {
     try {
       await emailjs.send(
         'service_cxlz3qw',
-        'template_dailyconvo_feedback',
+        'template_b0v8g0v',
         { from_name: feedbackName, from_email: feedbackEmail, message: feedbackText, rating: feedbackRating },
         'cVmlavXeNaxzZvxmT'
       )
