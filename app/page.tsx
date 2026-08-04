@@ -114,7 +114,7 @@ export default function HomePage() {
     setFeedbackLoading(true)
     try {
       await emailjs.send('service_cxlz3qw', 'template_b0v8g0v',
-        { from_name: feedbackName, from_email: feedbackEmail, contact_email: feedbackContactEmail, message: feedbackText, rating: feedbackRating, consent: feedbackConsent },
+        { from_name: feedbackName, from_email: feedbackEmail, contact_email: feedbackContactEmail || 'Not provided', message: feedbackText, rating: feedbackRating, consent: feedbackConsent ? 'Yes' : 'No' },
         'cVmlavXeNaxzZvxmT')
       setFeedbackSent(true)
       setTimeout(() => { setFeedbackOpen(false); resetFeedbackForm() }, 3000)
