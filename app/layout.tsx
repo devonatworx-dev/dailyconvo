@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import "./globals.css"
 import ThemeProvider from "./ThemeProvider"
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://dailyconvo.vercel.app"
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://dailyconvo.com"
 const TITLE = "DailyConvo — Executive Communication Skills Coaching"
 const DESCRIPTION =
   "A 30-day daily programme for clearer, more confident communication. Built for professionals who want to lead with clarity."
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     images: [
       {
-        url: "/logo.png",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
         alt: "DailyConvo — Executive Communication Skills",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/logo.png"],
+    images: ["/og-image.png"],
   },
   robots: { index: true, follow: true },
 }
